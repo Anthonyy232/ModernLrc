@@ -50,7 +50,7 @@ h1 { font-size: clamp(56px, 11vw, 116px); line-height: 0.98; }
 
 .win { margin: 0; min-width: 0; border-radius: 12px; background: var(--paper); box-shadow: 0 30px 70px -30px #0009, 0 0 0 1px #0000001a; }
 .win figcaption { padding: 12px 20px 0; font: 500 12px var(--mono); color: var(--muted); }
-.win pre { margin: 0; padding: 10px 20px 18px; overflow-x: auto; font: 13px/1.6 var(--mono); font-variant-ligatures: none; tab-size: 4; }
+.win pre { margin: 0; padding: 10px 20px 18px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 var(--mono); font-variant-ligatures: none; tab-size: 4; }
 .win code { font: inherit; }
 .win.out { background: var(--term); color: #edeae3; }
 .win.out figcaption { color: #a09b90; }
