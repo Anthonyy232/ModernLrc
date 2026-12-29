@@ -84,5 +84,8 @@ jobs:
       - name: Build left the tree clean
         shell: bash
         run: |
-          git status --porcelain
-          test -z "$(git status --porcelain)"
+          changes=$(git status --porcelain)
+          if [ -n "$changes" ]; then
+            printf '%s\n' "$changes"
+            exit 1
+          fi
