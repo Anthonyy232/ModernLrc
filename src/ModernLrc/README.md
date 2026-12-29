@@ -12,11 +12,9 @@ A fast LRC (lyrics) parser and writer for .NET 10 and .NET 11. Native AOT compat
 using ModernLrc;
 using ModernLrc.Model;
 
-// Parse
 var result = LrcParser.Parse("[ti:Demo]\n[00:01.00]hello\n");
 Console.WriteLine(result.Document.Metadata.Title); // Demo
 
-// Author + write
 var doc = new LrcDocumentBuilder()
     .WithTitle("My Song")
     .AddLine("00:12.00", "first line")

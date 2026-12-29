@@ -18,7 +18,7 @@ public class WriteOptionsBenchmarks
 
     private LrcWriteOptions _default = LrcWriteOptions.Default;
     private LrcWriteOptions _alphabetical = LrcWriteOptions.Default;
-    private LrcWriteOptions _collapse = LrcWriteOptions.Default;
+    private LrcWriteOptions _expanded = LrcWriteOptions.Default;
     private LrcWriteOptions _bom = LrcWriteOptions.Default;
 
     [GlobalSetup]
@@ -45,7 +45,7 @@ public class WriteOptionsBenchmarks
 
         _default = LrcWriteOptions.Default;
         _alphabetical = LrcWriteOptions.Default with { MetadataOrdering = LrcMetadataOrdering.Alphabetical };
-        _collapse = LrcWriteOptions.Default with { CollapseIdenticalLines = true };
+        _expanded = LrcWriteOptions.Default with { CollapseIdenticalLines = false };
         _bom = LrcWriteOptions.Default with { EmitByteOrderMark = true, Encoding = Encoding.UTF8 };
     }
 
@@ -56,7 +56,10 @@ public class WriteOptionsBenchmarks
     public string Write_Alphabetical() => LrcWriter.Write(_doc, _alphabetical);
 
     [Benchmark, BenchmarkCategory("Char")]
-    public string Write_CollapseIdentical() => LrcWriter.Write(_docWithRepeats, _collapse);
+    public string Write_CollapsedRepeats() => LrcWriter.Write(_docWithRepeats);
+
+    [Benchmark, BenchmarkCategory("Char")]
+    public string Write_ExpandedRepeats() => LrcWriter.Write(_docWithRepeats, _expanded);
 
     [Benchmark, BenchmarkCategory("Byte")]
     public int Write_IBufferWriterByte_Default()

@@ -16,6 +16,27 @@ public class ParseComparisonBenchmarks
 
     public static IEnumerable<NamedInput> Inputs => Corpus.All;
 
+    [Benchmark(Baseline = true)]
+    public object Lib_ModernLrc() => LrcParser.Parse(Input.Text);
+
+    [Benchmark]
+    public object Lib_Kfstorm() => LrcFile.FromText(Input.Text);
+
+    [Benchmark]
+    public object Lib_KaraokeDev() => Karaoke.Decode(Input.Text);
+
+    [Benchmark]
+    public object Lib_OpportunityLiu() => Lyrics.Parse(Input.Text);
+}
+
+[MemoryDiagnoser]
+public class FileParseComparisonBenchmarks
+{
+    [ParamsSource(nameof(Inputs))]
+    public NamedInput Input { get; set; } = Corpus.Small;
+
+    public static IEnumerable<NamedInput> Inputs => Corpus.All;
+
     private string _tempFile = string.Empty;
 
     [GlobalSetup]
@@ -30,16 +51,7 @@ public class ParseComparisonBenchmarks
     public void Cleanup() => File.Delete(_tempFile);
 
     [Benchmark(Baseline = true)]
-    public object Lib_ModernLrc() => LrcParser.Parse(Input.Text);
-
-    [Benchmark]
-    public object Lib_Kfstorm() => LrcFile.FromText(Input.Text);
-
-    [Benchmark]
-    public object Lib_KaraokeDev() => Karaoke.Decode(Input.Text);
-
-    [Benchmark]
-    public object Lib_OpportunityLiu() => Lyrics.Parse(Input.Text);
+    public object Lib_ModernLrc() => LrcParser.ParseFile(_tempFile);
 
     [Benchmark]
     public object Lib_SharpLyrics() => LyricReader.GetLyrics(_tempFile);

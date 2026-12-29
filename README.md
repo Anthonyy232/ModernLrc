@@ -43,11 +43,9 @@ ModernLrc is a fast LRC (lyrics) parser and writer for .NET 10 and .NET 11. It r
 using ModernLrc;
 using ModernLrc.Model;
 
-// Parse
 var result = LrcParser.Parse("[ti:Demo]\n[00:01.00]hello\n");
 Console.WriteLine(result.Document.Metadata.Title); // Demo
 
-// Author + write
 var doc = new LrcDocumentBuilder()
     .WithTitle("My Song")
     .AddLine("00:12.00", "first line")
@@ -114,7 +112,6 @@ Mean time on synthetic basic LRC (Small ≈ 20 lines, Medium ≈ 200, Large ≈ 
 | Opportunity.LrcParser 1.0.4      | 1.19 (1.33×) | 8.79 (1.38×) | 88.6 (1.44×) | 317 KB |
 | Kfstorm.LrcParser 1.0.3          | 6.37 (7.11×) | 51.0 (7.99×) | 535 (8.68×) | 2,140 KB |
 | LrcParser 2025.623.0 (karaoke-dev) | 13.3 (14.9×) | 128 (20.1×) | 1,357 (22.0×) | 5,418 KB |
-| SharpLyrics 1.0.0.2 (archived)   | 127 (142×) | 204 (31.9×) | 715 (11.6×) | 2,252 KB |
 
 #### Write
 
@@ -124,9 +121,8 @@ Mean time on synthetic basic LRC (Small ≈ 20 lines, Medium ≈ 200, Large ≈ 
 | Opportunity.LrcParser 1.0.4      | 1.75 (1.23×) | 16.1 (1.23×) | 254 (1.30×) | 648 KB |
 | LrcParser 2025.623.0 (karaoke-dev) | 2.98 (2.08×) | 28.5 (2.19×) | 406 (2.08×) | 1,997 KB |
 | Kfstorm.LrcParser 1.0.3          | — | — | — | (no write API) |
-| SharpLyrics 1.0.0.2 (archived)   | — | — | — | (no write API) |
 
-Inputs are in-memory strings of basic LRC, and each library is called through its simplest public entry point. Measured with BenchmarkDotNet on .NET 11, Windows 11 and an AMD Ryzen 7 9850X3D; absolute numbers vary by machine, so compare the ratios. The harness is in [`bench/ModernLrc.Benchmarks.Comparison`](bench/ModernLrc.Benchmarks.Comparison).
+These tables compare in-memory parsing and writing of basic LRC. SharpLyrics only accepts file paths, so the harness compares it separately with ModernLrc reading the same file. Measured with BenchmarkDotNet on .NET 11, Windows 11 and an AMD Ryzen 7 9850X3D; absolute numbers vary by machine, so compare the ratios. The harness is in [`bench/ModernLrc.Benchmarks.Comparison`](bench/ModernLrc.Benchmarks.Comparison).
 
 ### Features
 

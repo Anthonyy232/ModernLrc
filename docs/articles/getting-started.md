@@ -121,6 +121,8 @@ The `Stream`, `TextReader`/`TextWriter` and file overloads have async versions t
 take a `CancellationToken`:
 
 ```csharp
+using var cancellation = new CancellationTokenSource();
+var ct = cancellation.Token;
 var parsed = await LrcParser.ParseFileAsync("song.lrc", cancellationToken: ct);
 
 using (var stream = File.OpenRead("song.lrc"))
