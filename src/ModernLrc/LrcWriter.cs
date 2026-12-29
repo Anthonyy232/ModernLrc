@@ -190,12 +190,12 @@ public static partial class LrcWriter
     /// </example>
     public static void WriteFile(LrcDocument document, string path, LrcWriteOptions? options = null)
     {
-        var tmp = TempPathFor(path);
+        var (destination, tmp) = ResolvePaths(path);
         var bytes = Encode(document, options);
         try
         {
             File.WriteAllBytes(tmp, bytes);
-            File.Move(tmp, path, overwrite: true);
+            File.Move(tmp, destination, overwrite: true);
         }
         catch
         {
@@ -204,11 +204,12 @@ public static partial class LrcWriter
         }
     }
 
-    private static string TempPathFor(string path)
+    private static (string Destination, string Temporary) ResolvePaths(string path)
     {
         if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Path is required.", nameof(path));
-        var dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? Path.GetTempPath();
-        return Path.Combine(dir, Path.GetRandomFileName());
+        var destination = Path.GetFullPath(path);
+        var dir = Path.GetDirectoryName(destination) ?? Path.GetTempPath();
+        return (destination, Path.Combine(dir, Path.GetRandomFileName()));
     }
 
     private static void TryDelete(string tmp)

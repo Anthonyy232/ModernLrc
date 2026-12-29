@@ -55,13 +55,13 @@ public static partial class LrcWriter
     /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
     public static async ValueTask WriteFileAsync(LrcDocument document, string path, LrcWriteOptions? options = null, CancellationToken cancellationToken = default)
     {
-        var tmp = TempPathFor(path);
+        var (destination, tmp) = ResolvePaths(path);
         var bytes = Encode(document, options);
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
             await File.WriteAllBytesAsync(tmp, bytes, cancellationToken).ConfigureAwait(false);
-            File.Move(tmp, path, overwrite: true);
+            File.Move(tmp, destination, overwrite: true);
         }
         catch
         {
