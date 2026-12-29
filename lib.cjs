@@ -1,16 +1,13 @@
-// Helpers for readme/build.cjs and releases/banner.cjs.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const font = (file, style) => `@font-face { font-family: 'Instrument Serif'; font-style: ${style}; font-weight: 400;
-  src: url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, 'fonts', file)).toString('base64')}) format('woff2'); }`;
-const fonts = `<style>${font('InstrumentSerif-Regular.woff2', 'normal')}\n${font('InstrumentSerif-Italic.woff2', 'italic')}</style>`;
+const figtree = fs.readFileSync(path.join(__dirname, 'fonts', 'figtree-latin.woff2')).toString('base64');
+const fonts = `<style>@font-face { font-family: Figtree; font-weight: 300 900;
+  src: url(data:font/woff2;base64,${figtree}) format('woff2'); }</style>`;
 
-// The master SVG from the default-branch checkout, for inlining.
 const svg = (checkout, file) => fs.readFileSync(path.join(checkout, file), 'utf8').replace(/<title>.*?<\/title>/, '');
 
-// The layout rules: stage 28 from the card on every side it faces, every window whole, at least 40 clear round the product.
 const problems = () => {
   const found = [];
   const card = document.querySelector('.card').getBoundingClientRect();
@@ -30,15 +27,13 @@ const problems = () => {
   return found;
 };
 
-// Renders each job's HTML and screenshots `selector` (or the viewport) to `out`. `check` enforces the layout rules.
 async function render(jobs) {
   const browser = await chromium.launch({ args: ['--num-raster-threads=1'] });
   for (const { html, out, width, height, scale = 1, selector, check } of jobs) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
     await page.setContent(`<!doctype html><meta charset="utf-8">${fonts}${html}`);
     await page.evaluate(async () => {
-      await document.fonts.load("400 64px 'Instrument Serif'");
-      await document.fonts.load("italic 400 64px 'Instrument Serif'");
+      await document.fonts.load('650 64px Figtree');
       await document.fonts.ready;
     });
     if (check) {

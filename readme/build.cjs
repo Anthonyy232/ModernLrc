@@ -1,6 +1,3 @@
-// node readme/build.cjs <checkout> : README hero and feature panels (light and dark) into <checkout>/.github/readme/,
-// the package icon into <checkout>/assets/icon.png, and the social preview into social-preview.png beside this folder. Code and output come from inputs/ (written by capture/),
-// headlines and copy from <checkout>/site/index.html.
 const fs = require('fs');
 const path = require('path');
 const { svg, render } = require('../lib.cjs');
@@ -13,7 +10,6 @@ const logo = svg(checkout, 'assets/logo.svg');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
 
-// Just enough C#: strings, keywords, and type names that aren't member accesses.
 const keywords = new Set(['var', 'foreach', 'in', 'if', 'is', 'string', 'new']);
 const cs = code => code.replace(/("""[\s\S]*?"""|\$?"(?:[^"\\\n]|\\.)*")|(\.?)\b([A-Za-z_]\w*)|([^"$A-Za-z_.]+|.)/g, (m, str, dot, word, other) =>
   str ? span('s', str)
@@ -25,14 +21,11 @@ const lrc = text => text.split('\n').map(line => {
 }).join('\n');
 const marked = (text, mark) => mark ? text.split(mark).map((s, i) => i % 2 ? `<mark>${esc(s)}</mark>` : esc(s)).join('') : esc(text);
 
-// Headline and first paragraph of each feature section, and the hero, so the panels say what the site says.
 const features = Object.fromEntries([...site.matchAll(/<p class="num">(\d+)<\/p>\s*<h2>([\s\S]*?)<\/h2>\s*<p>([\s\S]*?)<\/p>/g)]
   .map(([, num, title, text]) => [num, { title, text }]));
 const [, heroTitle] = site.match(/<h1>([\s\S]*?)<\/h1>/);
 const [, heroText] = site.match(/<p class="lede">([\s\S]*?)<\/p>/);
 
-// Layout numbers shared by every project: card radius 28, stage radius 20 and 28 from the card, product centred
-// in the stage with at least 40 clear on every side (checked in lib.cjs).
 const theme = dark => `<style>
   :root { --bg: ${dark ? '#171614' : '#f5f3ee'}; --ink: ${dark ? '#edeae3' : '#1c1b18'}; --muted: ${dark ? '#a09b90' : '#615d55'};
     --accent: ${dark ? '#ff8a5c' : '#c2410c'}; --paper: ${dark ? '#211f1c' : '#fffefb'}; --term: ${dark ? '#0e0d0c' : '#1c1b18'};
@@ -41,10 +34,10 @@ const theme = dark => `<style>
       ? 'radial-gradient(60% 80% at 15% 10%, #b8431f 0%, transparent 70%), radial-gradient(55% 70% at 90% 25%, #7a2a14 0%, transparent 70%), radial-gradient(70% 70% at 60% 110%, #e5532d 0%, transparent 65%), #4a1c10'
       : 'radial-gradient(60% 80% at 12% 8%, #ffd2b8 0%, transparent 70%), radial-gradient(55% 70% at 92% 20%, #ff9a6e 0%, transparent 70%), radial-gradient(70% 70% at 55% 115%, #ee6337 0%, transparent 65%), #ffdcc8'}; }
   * { box-sizing: border-box; }
-  body { margin: 0; width: 1280px; color: var(--ink); font-family: system-ui, sans-serif; }
+  body { margin: 0; width: 1280px; color: var(--ink); font-family: Figtree, system-ui, sans-serif; }
   .card { position: relative; overflow: hidden; border-radius: 28px; background: var(--bg); }
-  h1, h2 { margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: -0.01em; text-wrap: balance; }
-  h1 i, h2 i { color: var(--accent); }
+  h1, h2 { margin: 0; font-weight: 650; letter-spacing: -0.035em; text-wrap: balance; }
+  h1 i, h2 i { font-style: normal; color: var(--accent); }
   .stage { display: grid; place-items: center; padding: 40px; border-radius: 20px; background: var(--wash); }
   .win { margin: 0; border-radius: 12px; background: var(--paper); box-shadow: 0 24px 60px -24px #0008, 0 0 0 1px #0000001a; }
   .win figcaption { padding: 12px 18px 0; font: 500 12px 'Cascadia Code', monospace; color: var(--muted); }
@@ -55,7 +48,6 @@ const theme = dark => `<style>
   mark { background: none; color: #ff8a5c; }
 </style>`;
 const win = (caption, code, cls = '') => `<figure class="win ${cls}">${caption ? `<figcaption>${caption}</figcaption>` : ''}<pre>${code}</pre></figure>`;
-// Program.cs with what it printed inside it.
 const program = (code, output) => `<div class="win prog"><figcaption>Program.cs</figcaption><pre>${cs(code)}</pre>${win('', esc(output), 'out')}</div>`;
 const progCss = `.prog .out { margin: 0 12px 12px; } .prog .out pre { padding: 12px 16px; }`;
 
@@ -63,7 +55,7 @@ const hero = dark => `${theme(dark)}<style>
   .card { padding-bottom: 28px; text-align: center; }
   .brand { display: inline-flex; align-items: center; gap: 10px; margin-top: 48px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
   .brand svg { width: 30px; height: 30px; }
-  h1 { margin-top: 30px; font-size: 116px; line-height: 0.98; }
+  h1 { margin-top: 30px; font-size: 104px; line-height: 0.98; }
   p { margin: 22px auto 0; max-width: 560px; text-wrap: balance; font-size: 20px; line-height: 1.45; color: var(--muted); }
   .stage { margin: 48px 28px 0; padding: 56px 40px; text-align: left; }
   .product { display: flex; align-items: center; gap: 24px; }
@@ -76,13 +68,12 @@ const hero = dark => `${theme(dark)}<style>
   <div class="stage"><div class="product">${win('song.lrc', lrc(input('song.lrc.txt')))}${program(input('hero.cs.txt'), input('hero.out.txt'))}</div></div>
 </div>`;
 
-// The social preview: the hero's headline beside its stage, song.lrc above the program.
 const social = `${theme(false)}<style>
   .card { width: 1280px; height: 640px; border-radius: 0; display: grid; grid-template-columns: 1fr 700px; }
   .copy { padding: 0 40px 0 72px; display: flex; flex-direction: column; justify-content: center; }
   .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
   .brand svg { width: 30px; height: 30px; }
-  h1 { margin-top: 28px; font-size: 116px; line-height: 0.98; }
+  h1 { margin-top: 28px; font-size: 88px; line-height: 0.98; }
   p { margin: 24px 0 0; max-width: 480px; text-wrap: balance; font-size: 20px; line-height: 1.45; color: var(--muted); }
   .stage { margin: 28px 28px 28px 0; }
   .product { display: flex; flex-direction: column; gap: 20px; }
@@ -98,7 +89,7 @@ const feature = (dark, num, name, mark) => `${theme(dark)}<style>
   .card { height: 560px; display: grid; grid-template-columns: 1fr 640px; }
   .copy { padding: 0 56px 0 72px; display: flex; flex-direction: column; justify-content: center; }
   .num { margin: 0; font: 500 15px 'Cascadia Code', monospace; color: var(--muted); }
-  h2 { margin-top: 14px; font-size: 64px; line-height: 1.02; }
+  h2 { margin-top: 14px; font-size: 56px; line-height: 1.02; }
   .copy p:last-child { margin: 20px 0 0; font-size: 19px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
   .stage { margin: 28px 28px 28px 0; }
   .product { display: flex; flex-direction: column; }
@@ -123,8 +114,9 @@ const jobs = [false, true].flatMap(dark => {
     ...panels.map(([name, num, mark]) => ({ html: feature(dark, num, name, mark), out: out(`feature-${name}-${t}`), height: 560 })),
   ].map(job => ({ ...job, width: 1280, scale: 1.6, selector: '.card', check: true }));
 });
-// GitHub has no API for the social preview; it is uploaded by hand from this file.
-jobs.push({ html: social, out: path.join(__dirname, '..', 'social-preview.png'), width: 1280, height: 640, selector: '.card', check: true });
+const preview = path.join(checkout, 'site/img/social.png');
+fs.mkdirSync(path.dirname(preview), { recursive: true });
+jobs.push({ html: social, out: preview, width: 1280, height: 640, selector: '.card', check: true });
 jobs.push({ html: `<style>body { margin: 0 } svg { display: block; width: 128px; height: 128px }</style>${logo}`, out: path.join(checkout, 'assets/icon.png'), width: 128, height: 128 });
 
-render(jobs);
+render(jobs).then(() => fs.copyFileSync(preview, path.join(__dirname, '..', 'social-preview.png')));

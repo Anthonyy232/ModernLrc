@@ -1,5 +1,3 @@
-// node releases/banner.cjs <checkout> [<version> "<highlight>"] : release banners, 1280x640 at 2x, in releases/.
-// With a version it records the highlight in banners.json and draws that banner; without, it redraws them all.
 const fs = require('fs');
 const path = require('path');
 const { svg, render } = require('../lib.cjs');
@@ -15,11 +13,11 @@ const logo = svg(checkout, 'assets/logo.svg');
 
 const html = (v, text) => `<style>
   * { box-sizing: border-box; }
-  body { margin: 0; width: 1280px; height: 640px; display: grid; grid-template-columns: 1fr 520px; background: #f5f3ee; color: #1c1b18; font-family: system-ui, sans-serif; }
+  body { margin: 0; width: 1280px; height: 640px; display: grid; grid-template-columns: 1fr 520px; background: #f5f3ee; color: #1c1b18; font-family: Figtree, system-ui, sans-serif; }
   .copy { padding-left: 80px; display: flex; flex-direction: column; justify-content: center; }
   .brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
   .brand svg { width: 38px; height: 38px; }
-  h1 { margin: 36px 0 0; font: italic 400 150px/0.95 'Instrument Serif', Georgia, serif; letter-spacing: -0.01em; color: #c2410c; }
+  h1 { margin: 36px 0 0; font: 650 136px/0.98 Figtree, system-ui, sans-serif; letter-spacing: -0.035em; color: #c2410c; }
   p { margin: 28px 0 0; max-width: 560px; font-size: 26px; line-height: 1.4; color: #615d55; text-wrap: balance; }
   .stage { margin: 40px 40px 40px 0; border-radius: 24px; display: grid; place-items: center;
     background: radial-gradient(60% 80% at 12% 8%, #ffd2b8 0%, transparent 70%), radial-gradient(55% 70% at 92% 20%, #ff9a6e 0%, transparent 70%), radial-gradient(70% 70% at 55% 115%, #ee6337 0%, transparent 65%), #ffdcc8; }
