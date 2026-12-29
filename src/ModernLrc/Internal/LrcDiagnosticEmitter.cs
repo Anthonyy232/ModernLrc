@@ -14,6 +14,8 @@ internal sealed class LrcDiagnosticEmitter
     private bool IsStrict { get; }
 
     public bool StrictBail => StrictError is not null;
+    private bool NeedsLimitWarning => _maxDiagnostics > 0 && _items.Count == _maxDiagnostics;
+    public bool CanReportInfo => _items.Count < _maxDiagnostics || NeedsLimitWarning;
 
     public LrcDiagnosticEmitter(LrcParseOptions options)
     {
@@ -26,7 +28,7 @@ internal sealed class LrcDiagnosticEmitter
         if (severity == LrcDiagnosticSeverity.Error) HasErrors = true;
         bool atLimit = _items.Count >= _maxDiagnostics;
         bool firstError = IsStrict && severity == LrcDiagnosticSeverity.Error && StrictError is null;
-        if (_maxDiagnostics > 0 && _items.Count == _maxDiagnostics)
+        if (NeedsLimitWarning)
         {
             _items.Add(new LrcDiagnostic
             {

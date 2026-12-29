@@ -19,11 +19,14 @@ public sealed class TryParseTests
         var lines = string.Concat(Enumerable.Repeat("[00:01.123]line\n", LrcParseOptions.Default.MaxDiagnostics + 1));
         LrcParser.TryParse(lines, out _).ShouldBeTrue();
 
-        var ok = LrcParser.TryParse((lines + "[00:72.00]bad").AsSpan(), out var doc, out var diagnostics);
+        var invalid = lines + "[00:72.00]bad";
+        LrcParser.TryParse(invalid, out _).ShouldBeFalse();
+        var ok = LrcParser.TryParse(invalid.AsSpan(), out var doc, out var diagnostics);
 
         ok.ShouldBeFalse();
         doc.ShouldBeNull();
         diagnostics[^1].Code.ShouldBe("LRC0099");
+        diagnostics[^1].Line.ShouldBe(LrcParseOptions.Default.MaxDiagnostics + 1);
     }
 
     [Fact]

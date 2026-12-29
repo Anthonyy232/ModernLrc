@@ -73,7 +73,7 @@ internal ref partial struct LrcScanner
         int prefixLength = letters + 2;
         _diag.Emit(LrcDiagnosticSeverity.Info, LrcDiagnosticIds.Id3LanguagePrefixStripped,
             _cursor.Line, _cursor.Column, prefixLength,
-            $"ID3 language prefix '{start[..prefixLength].ToString()}' stripped from start of input.");
+            $"ID3 language prefix '{start[..prefixLength]}' stripped from start of input.");
         _cursor.Position += prefixLength;
     }
 

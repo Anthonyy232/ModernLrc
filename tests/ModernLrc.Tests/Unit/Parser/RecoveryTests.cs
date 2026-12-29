@@ -90,6 +90,33 @@ public sealed class RecoveryTests
     }
 
     [Fact]
+    public void InvalidLeadingTags_PreservePrefixAndLaterTiming()
+    {
+        var result = LrcParser.Parse("[00:01.00]Hi <bad>my <x>dear <00:02.00>friend");
+
+        var line = result.Document.Lines.Single().ShouldBeOfType<LrcEnhancedLine>();
+        line.Words.Count.ShouldBe(2);
+        line.Words[0].ShouldBe(new LrcWord(LrcTimestamp.FromMilliseconds(1_000), "Hi my dear "));
+        line.Words[1].ShouldBe(new LrcWord(LrcTimestamp.FromMilliseconds(2_000), "friend"));
+        result.Diagnostics.Select(d => (d.Code, d.Column, d.Length)).ShouldBe(
+            [(LrcDiagnosticIds.InvalidEnhancedTimestamp, 14, 5), (LrcDiagnosticIds.InvalidEnhancedTimestamp, 22, 3)]);
+    }
+
+    [Theory]
+    [InlineData("Hi ")]
+    [InlineData("")]
+    public void InvalidFirstTag_ResumesAtNextWord(string prefix)
+    {
+        var result = LrcParser.Parse($"[00:01.00]<bad>{prefix}<00:02.00>there");
+
+        var line = result.Document.Lines.Single().ShouldBeOfType<LrcEnhancedLine>();
+        line.GetText().ShouldBe(prefix + "there");
+        line.Words.Count.ShouldBe(prefix.Length == 0 ? 1 : 2);
+        line.Words[^1].Timestamp.TotalMilliseconds.ShouldBe(2_000);
+        result.Diagnostics.Single().Code.ShouldBe(LrcDiagnosticIds.InvalidEnhancedTimestamp);
+    }
+
+    [Fact]
     public void EnhancedParseFailure_AfterValidWord_PreservesTrailingText()
     {
         var result = LrcParser.Parse("[00:01.00]<00:01.00>ok <bad>lost");

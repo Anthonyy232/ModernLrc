@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 
 namespace ModernLrc;
@@ -26,6 +27,8 @@ namespace ModernLrc;
 /// </example>
 public static partial class LrcParser
 {
+    private static readonly LrcParseOptions WithoutDiagnostics = LrcParseOptions.Default with { MaxDiagnostics = 0 };
+
     /// <summary>Canonical static parse. All paths converge here.</summary>
     /// <param name="input">Source text. Whitespace and line endings are preserved verbatim
     /// in <see cref="Model.LrcPlainLine.Text"/>.</param>
@@ -100,7 +103,7 @@ public static partial class LrcParser
     public static bool TryParse([StringSyntax("Lrc")] string input, [NotNullWhen(true)] out LrcDocument? document)
     {
         ArgumentNullException.ThrowIfNull(input);
-        return TryParse(input.AsSpan(), out document, out _);
+        return TryParse(input.AsSpan(), out document);
     }
 
     /// <summary>BCL convention with span input.</summary>
@@ -108,7 +111,7 @@ public static partial class LrcParser
     /// <param name="document">Parsed document on success; null on failure.</param>
     /// <returns><c>true</c> when parsing produced a usable document with no Error diagnostics.</returns>
     public static bool TryParse(ReadOnlySpan<char> input, [NotNullWhen(true)] out LrcDocument? document)
-        => TryParse(input, out document, out _);
+        => TryParse(input, WithoutDiagnostics, out document, out _);
 
     /// <summary>BCL convention with span input plus diagnostic capture.</summary>
     /// <param name="input">Source span.</param>
@@ -118,9 +121,15 @@ public static partial class LrcParser
     public static bool TryParse(
         ReadOnlySpan<char> input,
         [NotNullWhen(true)] out LrcDocument? document,
-        out System.Collections.Immutable.ImmutableArray<Diagnostics.LrcDiagnostic> diagnostics)
+        out ImmutableArray<Diagnostics.LrcDiagnostic> diagnostics)
+        => TryParse(input, LrcParseOptions.Default, out document, out diagnostics);
+
+    private static bool TryParse(
+        ReadOnlySpan<char> input,
+        LrcParseOptions options,
+        [NotNullWhen(true)] out LrcDocument? document,
+        out ImmutableArray<Diagnostics.LrcDiagnostic> diagnostics)
     {
-        var options = LrcParseOptions.Default;
         var emitter = new Internal.LrcDiagnosticEmitter(options);
         var result = Scan(input, options, emitter);
         diagnostics = result.Diagnostics;

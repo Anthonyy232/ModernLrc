@@ -50,30 +50,30 @@ internal ref partial struct LrcScanner
             }
             else if (LrcTimestamp.TryParseWithShape(inside, out var shape))
             {
-                if (!shape.IsCanonical)
+                if (!shape.IsCanonical && _diag.CanReportInfo)
                 {
                     _diag.Emit(LrcDiagnosticSeverity.Info, LrcDiagnosticIds.NonStandardTimestamp,
                         openLine, openColumn, groupLength,
-                        $"Non-standard timestamp variant '[{inside.ToString()}]' accepted.");
+                        string.Concat("Non-standard timestamp variant '[", inside, "]' accepted."));
                 }
-                if (IsImplausible(shape.Value))
+                if (IsImplausible(shape.Value) && _diag.CanReportInfo)
                 {
                     _diag.Emit(LrcDiagnosticSeverity.Info, LrcDiagnosticIds.ImplausibleTimestamp,
                         openLine, openColumn, groupLength,
                         $"Timestamp '{shape.Value}' exceeds implausibility threshold.");
                 }
-                if (shape.HasSubMillisecondPrecision)
+                if (shape.HasSubMillisecondPrecision && _diag.CanReportInfo)
                 {
                     _diag.Emit(LrcDiagnosticSeverity.Info, LrcDiagnosticIds.TruncatedPrecision,
                         openLine, openColumn, groupLength,
-                        $"Sub-millisecond precision in '[{inside.ToString()}]' was truncated.");
+                        string.Concat("Sub-millisecond precision in '[", inside, "]' was truncated."));
                 }
                 stamps.Add(shape.Value);
             }
             else if (firstGroup)
             {
                 _diag.Emit(LrcDiagnosticSeverity.Error, LrcDiagnosticIds.InvalidTimestamp,
-                    openLine, openColumn, groupLength, $"'[{inside.ToString()}]' is not a valid timestamp.");
+                    openLine, openColumn, groupLength, string.Concat("'[", inside, "]' is not a valid timestamp."));
             }
             else
             {
@@ -110,7 +110,7 @@ internal ref partial struct LrcScanner
         int special = rest.IndexOfAny('\n', '\r', '<');
         if (special >= 0 && rest[special] == '<')
         {
-            ScanEnhancedWords(stamps);
+            ScanEnhancedWords(stamps, special);
             return;
         }
 
