@@ -91,7 +91,10 @@ for readme in (Path("README.md"), Path("src/ModernLrc/README.md")):
         check_link(readme.resolve(), link, Path.cwd())
 
 image = site / "img/social.png"
-header = image.read_bytes()[:24] if image.is_file() else b""
+header = b""
+if image.is_file():
+    with image.open("rb") as stream:
+        header = stream.read(24)
 if not header.startswith(b"\x89PNG\r\n\x1a\n") or header[16:24] != struct.pack(">II", 1280, 640):
     errors.append("Expected a 1280x640 PNG at docs/_site/img/social.png")
 
