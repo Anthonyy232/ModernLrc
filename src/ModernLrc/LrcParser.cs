@@ -120,10 +120,11 @@ public static partial class LrcParser
         [NotNullWhen(true)] out LrcDocument? document,
         out System.Collections.Immutable.ImmutableArray<Diagnostics.LrcDiagnostic> diagnostics)
     {
-        var result = Parse(input);
+        var options = LrcParseOptions.Default;
+        var emitter = new Internal.LrcDiagnosticEmitter(options);
+        var result = Scan(input, options, emitter);
         diagnostics = result.Diagnostics;
-        if (result.HasErrors) { document = null; return false; }
-        document = result.Document;
-        return true;
+        document = emitter.HasErrors ? null : result.Document;
+        return document is not null;
     }
 }

@@ -26,6 +26,9 @@ public sealed class TolerantVariantTests
     }
 
     [Theory]
+    [InlineData("[00:01:23.450]hello", 83_450L)]
+    [InlineData("[0:01:23,450]hello", 83_450L)]
+    [InlineData("[00:01:23:450]hello", 83_450L)]
     [InlineData("[1:02:33.45]hello", 1L * 60L * 60L * 1000L + 2L * 60L * 1000L + 33L * 1000L + 450L)]
     [InlineData("[2:00:00.00]two-hours", 2L * 60L * 60L * 1000L)]
     public void HoursNotation_IsAcceptedWithLRC0030(string input, long expectedMs)

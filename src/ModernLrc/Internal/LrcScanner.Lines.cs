@@ -23,7 +23,7 @@ internal ref partial struct LrcScanner
             int openLine = _cursor.Line;
             int openColumn = _cursor.Column;
             int openPosition = _cursor.Position;
-            _cursor.Advance();
+            _cursor.Position++;
 
             int closeIdx = _cursor.IndexOfWithinLine(']');
             if (closeIdx < 0)

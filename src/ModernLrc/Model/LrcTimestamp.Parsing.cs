@@ -79,7 +79,7 @@ public readonly partial struct LrcTimestamp
         shape = default;
         bool colonFraction = segments.Length == 4;
         if (segments.Length is not (3 or 4) || (colonFraction && hasDecimal)) return false;
-        if (IsZeroHours(clock[segments[0]])) return false;
+        if (!hasDecimal && !colonFraction && IsZeroHours(clock[segments[0]])) return false;
         if (!TryComposeHours(clock[segments[0]], clock[segments[1]], clock[segments[2]],
                 colonFraction ? clock[segments[3]] : decimals, hasFraction: colonFraction || hasDecimal,
                 out var value, out int fractionLength))

@@ -17,6 +17,17 @@ public sealed class RecoveryTests
         line.Text.ShouldBe("[scared]more");
     }
 
+    [Theory]
+    [InlineData("\r")]
+    [InlineData("\r\n")]
+    [InlineData("\n")]
+    public void DiagnosticsReportTheOriginalPositionAfterLineBreaks(string newline)
+    {
+        var result = LrcParser.Parse($"[ti:demo]{newline}[00:01.00]first{newline}[00:99.00]bad");
+        var error = result.Diagnostics.Single(d => d.Severity == LrcDiagnosticSeverity.Error);
+        (error.Line, error.Column).ShouldBe((3, 1));
+    }
+
     [Fact]
     public void LinesReordered_LRC0060_EmittedWhenSortReorders()
     {

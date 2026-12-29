@@ -8,6 +8,7 @@ internal sealed class LrcDiagnosticEmitter
     private readonly List<LrcDiagnostic> _items = new();
     private readonly int _maxDiagnostics;
 
+    public bool HasErrors { get; private set; }
     public LrcDiagnostic? StrictError { get; private set; }
 
     private bool IsStrict { get; }
@@ -22,6 +23,7 @@ internal sealed class LrcDiagnosticEmitter
 
     public void Emit(LrcDiagnosticSeverity severity, string code, int line, int column, int length, string message)
     {
+        if (severity == LrcDiagnosticSeverity.Error) HasErrors = true;
         bool atLimit = _items.Count >= _maxDiagnostics;
         bool firstError = IsStrict && severity == LrcDiagnosticSeverity.Error && StrictError is null;
         if (_maxDiagnostics > 0 && _items.Count == _maxDiagnostics)
