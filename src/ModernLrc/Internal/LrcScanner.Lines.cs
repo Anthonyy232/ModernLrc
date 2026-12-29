@@ -129,17 +129,31 @@ internal ref partial struct LrcScanner
         => inside is [var c, ..]
            && (char.IsAsciiLetter(c) || c == '#' || (!char.IsAsciiDigit(c) && inside.IndexOf(':') > 0));
 
+    internal static bool RequiresVoiceMarker(ReadOnlySpan<char> text)
+    {
+        if (text is not ['[', ..]) return VoiceMarkerOffset(text) >= 0;
+
+        int close = text.IndexOf(']');
+        return close <= 1 || LrcTimestamp.TryParseWithShape(text[1..close], out _);
+    }
+
+    private static int VoiceMarkerOffset(ReadOnlySpan<char> text)
+    {
+        var rest = text.TrimStart(" \t");
+        return rest is ['M' or 'F' or 'D', ':', ' ', ..] ? text.Length - rest.Length : -1;
+    }
+
     private void ConsumeVoiceMarkerIfPresent()
     {
-        var rest = _cursor.RemainingSpan.TrimStart(" \t");
-        if (rest is not ['M' or 'F' or 'D', ':', ' ', ..]) return;
+        int offset = VoiceMarkerOffset(_cursor.RemainingSpan);
+        if (offset < 0) return;
 
-        _currentVoice = rest[0] switch
+        _currentVoice = _cursor.RemainingSpan[offset] switch
         {
             'M' => LrcVoice.Male,
             'F' => LrcVoice.Female,
             _ => LrcVoice.Duet,
         };
-        _cursor.Position = _cursor.Length - rest.Length + 3;
+        _cursor.Position += offset + 3;
     }
 }

@@ -23,7 +23,7 @@ Both option types are immutable records; derive variants with `with`.
 | `TimestampPrecision` | `Centiseconds` | `Centiseconds` writes `mm:ss.xx`, `Milliseconds` writes `mm:ss.xxx`. |
 | `CollapseIdenticalLines` | `true` | Writes consecutive lines with the same content and voice as one `[t1][t2]text` line. The parser splits such lines into one per timestamp, so this restores them. |
 | `EmitVoiceMarkers` | `true` | `false` writes no `M:`/`F:`/`D:` markers. |
-| `VoiceMarkerOnChangeOnly` | `true` | `false` writes a marker on every line that has a voice, not only when it changes. |
+| `VoiceMarkerOnChangeOnly` | `true` | Omits repeated markers unless needed to preserve literal text such as `F: dialogue` or `[00:04.00] cue`. `false` writes a marker on every line that has a voice. |
 | `MetadataOrdering` | `Canonical` | Order of the metadata tags; see below. |
 
 ```csharp

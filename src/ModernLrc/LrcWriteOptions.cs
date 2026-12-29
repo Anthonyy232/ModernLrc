@@ -95,8 +95,8 @@ public sealed record LrcWriteOptions
     /// <summary>Emit voice markers (default <c>true</c>). When <c>false</c>, voice metadata is dropped.</summary>
     public bool EmitVoiceMarkers { get; init; } = true;
 
-    /// <summary>Only emit a voice marker on transition (default <c>true</c>); when <c>false</c>,
-    /// every line carrying a non-default voice receives an explicit marker.</summary>
+    /// <summary>Omit repeated markers unless needed to preserve literal lyric text (default <c>true</c>).
+    /// When <c>false</c>, every line carrying a non-default voice receives an explicit marker.</summary>
     public bool VoiceMarkerOnChangeOnly { get; init; } = true;
 
     /// <summary>Ordering policy for the metadata block.</summary>
