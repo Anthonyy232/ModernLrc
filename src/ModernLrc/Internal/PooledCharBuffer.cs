@@ -7,6 +7,7 @@ internal sealed class PooledCharBuffer : IBufferWriter<char>, IDisposable
     private char[] _buffer = ArrayPool<char>.Shared.Rent(4096);
     private int _written;
 
+    public ReadOnlyMemory<char> WrittenMemory => _buffer.AsMemory(0, _written);
     public ReadOnlySpan<char> WrittenSpan => _buffer.AsSpan(0, _written);
 
     public void Advance(int count) => _written += count;

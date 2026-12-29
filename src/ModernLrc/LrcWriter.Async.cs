@@ -15,7 +15,8 @@ public static partial class LrcWriter
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(writer);
         cancellationToken.ThrowIfCancellationRequested();
-        await writer.WriteAsync(Write(document, options).AsMemory(), cancellationToken).ConfigureAwait(false);
+        using var chars = RenderChars(document, options);
+        await writer.WriteAsync(chars.WrittenMemory, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Async render to a <see cref="Stream"/> using <see cref="LrcWriteOptions.Encoding"/>.</summary>

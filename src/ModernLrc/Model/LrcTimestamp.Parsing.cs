@@ -182,11 +182,11 @@ public readonly partial struct LrcTimestamp
 
         return code switch
         {
-            'G' => destination.TryWrite(ic, $"{minutes:00}:{seconds:00}.{centis:00}", out charsWritten),
-            'F' => destination.TryWrite(ic, $"{minutes:00}:{seconds:00}.{millis:000}", out charsWritten),
-            'S' => destination.TryWrite(ic, $"{minutes:00}:{seconds:00}", out charsWritten),
-            'B' => destination.TryWrite(ic, $"[{minutes:00}:{seconds:00}.{centis:00}]", out charsWritten),
-            'W' => destination.TryWrite(ic, $"<{minutes:00}:{seconds:00}.{centis:00}>", out charsWritten),
+            'G' => destination.TryWrite(ic, $"{minutes:D2}:{seconds:D2}.{centis:D2}", out charsWritten),
+            'F' => destination.TryWrite(ic, $"{minutes:D2}:{seconds:D2}.{millis:D3}", out charsWritten),
+            'S' => destination.TryWrite(ic, $"{minutes:D2}:{seconds:D2}", out charsWritten),
+            'B' => destination.TryWrite(ic, $"[{minutes:D2}:{seconds:D2}.{centis:D2}]", out charsWritten),
+            'W' => destination.TryWrite(ic, $"<{minutes:D2}:{seconds:D2}.{centis:D2}>", out charsWritten),
             _ => throw new FormatException($"Format '{format.ToString()}' is not supported."),
         };
     }
