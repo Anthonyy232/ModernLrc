@@ -68,10 +68,17 @@ static int RunShift(string path, int ms)
     if (!File.Exists(path)) { Console.Error.WriteLine($"File not found: {path}"); return 1; }
     var document = ParseStrict(File.ReadAllBytes(path));
     if (document is null) { Console.Error.WriteLine("Cannot shift a file with parse errors."); return 1; }
-    var shifted = new LrcDocumentBuilder(document)
-        .ShiftAll(TimeSpan.FromMilliseconds(ms))
-        .Build();
-    Console.Write(LrcWriter.Write(shifted, new LrcWriteOptions
+    var builder = new LrcDocumentBuilder(document);
+    try
+    {
+        builder.ShiftAll(TimeSpan.FromMilliseconds(ms));
+    }
+    catch (ArgumentOutOfRangeException)
+    {
+        Console.Error.WriteLine("Shift would put a timestamp out of range. Try a smaller shift or adjust the offset tag.");
+        return 1;
+    }
+    Console.Write(LrcWriter.Write(builder.Build(), new LrcWriteOptions
     {
         TimestampPrecision = LrcTimestampPrecision.Milliseconds,
     }));
