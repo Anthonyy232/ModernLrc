@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Runtime.InteropServices;
 using ModernLrc.Diagnostics;
 using ModernLrc.Model;
 
@@ -57,7 +56,7 @@ internal ref partial struct LrcScanner
             Document = new LrcDocument
             {
                 Metadata = LrcMetadataFields.Create(_fields, ImmutableArray.CreateRange(_rawTags)),
-                Lines = ImmutableCollectionsMarshal.AsImmutableArray(sorted),
+                Lines = sorted,
             },
             Diagnostics = _diag.ToImmutableArray(),
         };

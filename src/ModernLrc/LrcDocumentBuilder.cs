@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using ModernLrc.Internal;
 using ModernLrc.Model;
 
@@ -304,6 +303,6 @@ public sealed class LrcDocumentBuilder
         => new()
         {
             Metadata = _metadata with { RawTags = ImmutableArray.CreateRange(_rawTags) },
-            Lines = ImmutableCollectionsMarshal.AsImmutableArray(LrcLineStableSort.Sort(_lines, out _)),
+            Lines = LrcLineStableSort.Sort(_lines, out _),
         };
 }
