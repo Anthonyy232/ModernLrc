@@ -32,7 +32,7 @@ public static class LrcDiagnosticIds
     /// <summary>Empty timestamp <c>[]</c>.</summary>
     public const string EmptyTimestamp = "LRC0009";
 
-    /// <summary>Encoding fallback used (Error severity — callers must opt in to fallback).</summary>
+    /// <summary>The parser used the fallback encoding, Latin-1 by default.</summary>
     public const string EncodingFallback = "LRC0010";
 
     /// <summary>Conflicting metadata values for the same key.</summary>

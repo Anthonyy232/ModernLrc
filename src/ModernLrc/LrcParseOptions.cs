@@ -5,7 +5,7 @@ namespace ModernLrc;
 /// <summary>Parser strictness mode.</summary>
 public enum LrcStrictness
 {
-    /// <summary>Collect all diagnostics; only catastrophic failures throw.</summary>
+    /// <summary>Continue after recoverable errors and collect diagnostics up to the configured limit.</summary>
     Tolerant = 0,
 
     /// <summary>Throw <see cref="LrcParseException"/> on first Error-severity diagnostic.</summary>

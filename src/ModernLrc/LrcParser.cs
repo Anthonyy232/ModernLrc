@@ -6,9 +6,8 @@ namespace ModernLrc;
 /// <summary>Entry-point for parsing LRC text. All overloads converge on the canonical
 /// <see cref="Parse(ReadOnlySpan{char}, LrcParseOptions?)"/>.</summary>
 /// <remarks>
-/// <para>The parser is tolerant by default — every recoverable issue is recorded as a
-/// <see cref="Diagnostics.LrcDiagnostic"/> on <see cref="LrcParseResult.Diagnostics"/>
-/// and parsing continues. Set <see cref="LrcParseOptions.Strictness"/> to
+/// <para>The parser normally continues after an error and retains diagnostics up to
+/// <see cref="LrcParseOptions.MaxDiagnostics"/>. Set <see cref="LrcParseOptions.Strictness"/> to
 /// <see cref="LrcStrictness.Strict"/> to throw <see cref="LrcParseException"/> on the
 /// first Error-severity diagnostic instead.</para>
 /// <para>Byte / stream / file overloads run a BOM → caller-encoding → UTF-8 → fallback
@@ -116,7 +115,7 @@ public static partial class LrcParser
     /// <summary>BCL convention with span input plus diagnostic capture.</summary>
     /// <param name="input">Source span.</param>
     /// <param name="document">Parsed document on success; null on failure.</param>
-    /// <param name="diagnostics">All diagnostics emitted during the attempt, regardless of outcome.</param>
+    /// <param name="diagnostics">Diagnostics retained up to the default limit, regardless of outcome.</param>
     /// <returns><c>true</c> when parsing produced a usable document with no Error diagnostics.</returns>
     public static bool TryParse(
         ReadOnlySpan<char> input,

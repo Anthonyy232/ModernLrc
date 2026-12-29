@@ -8,7 +8,9 @@ on them.
 
 By default (tolerant mode) parsing continues and diagnostics are collected on
 [`LrcParseResult.Diagnostics`](xref:ModernLrc.LrcParseResult.Diagnostics).
-`HasErrors` and `HasWarnings` tell you whether any Error or Warning was reported.
+`HasErrors` and `HasWarnings` describe the diagnostics retained in this list.
+An error after the [diagnostic cap](#diagnostic-cap) can still cause a line to be dropped.
+For validation, use the return value of `LrcParser.TryParse` for text or [strict mode](#strict-mode-and-exceptions) for any input.
 
 ## Codes
 
@@ -54,7 +56,7 @@ By default (tolerant mode) parsing continues and diagnostics are collected on
 | `LRC0050` `DroppedUntimedText` | Info | Text on a line with no timestamp. | Dropped. |
 | `LRC0051` `TimestampWithoutText` | Warning | A timestamp with nothing after it. | Kept as a line with empty text. |
 | `LRC0060` `LinesReordered` | Info | Lines not in time order. | Sorted; lines with equal timestamps keep their order. |
-| `LRC0080` `EmptyEnhancedWord` | Info | A line with `<…>` tags but no valid word timestamp. | Kept as a plain line with its text as written. |
+| `LRC0080` `EmptyEnhancedWord` | Info | Scanning finishes with only invalid, closed `<…>` tags and no valid word timestamp. | Kept as a plain line with its text as written. |
 | `LRC0091` `BracketedContentTolerance` | Info | A `[…]` after a timestamp that isn't a timestamp, e.g. `[00:01.00][chorus]text`. | Kept as part of the text. |
 | `LRC0092` `Id3LanguagePrefixStripped` | Info | Input starting with a 2- or 3-letter language code and `\|\|`, e.g. `eng\|\|`. | Prefix removed. |
 

@@ -117,6 +117,16 @@ public sealed class RecoveryTests
     }
 
     [Fact]
+    public void UnclosedMarkerAfterInvalidTag_DropsOnlyThatLine()
+    {
+        var result = LrcParser.Parse("[00:01.00]a <bad> gap <unfinished\r\n[00:02.00]ok");
+
+        result.Document.Lines.Single().GetText().ShouldBe("ok");
+        result.Diagnostics.Select(d => (d.Code, d.Line, d.Column)).ShouldBe(
+            [(LrcDiagnosticIds.InvalidEnhancedTimestamp, 1, 13), (LrcDiagnosticIds.UnclosedEnhancedTimestamp, 1, 23)]);
+    }
+
+    [Fact]
     public void EnhancedParseFailure_AfterValidWord_PreservesTrailingText()
     {
         var result = LrcParser.Parse("[00:01.00]<00:01.00>ok <bad>lost");
