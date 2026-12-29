@@ -18,10 +18,10 @@ body:
   - type: input
     attributes:
       label: ModernLrc version
-      placeholder: 2.0.2
+      placeholder: x.y.z
     validations:
       required: true
   - type: input
     attributes:
       label: .NET version and OS
-      placeholder: .NET 10.0.3, Windows 11
+      placeholder: .NET 11, Windows 11

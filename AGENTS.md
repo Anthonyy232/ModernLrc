@@ -14,8 +14,15 @@ dotnet test -c Release
 ## Done means
 
 - `dotnet build -c Release`, `dotnet test -c Release` and `dotnet format --verify-no-changes` pass with zero warnings; library changes also pass the AOT smoke test that CI runs.
+- Run `ruby .github/check-workflows.rb` to verify workflow timeouts and action pins.
 
 ## Agents
 
 - Pushing, amending and force-pushing are allowed. Ask before publishing a release or submitting to a store.
 - The README is for users: update it only for a feature big enough that they would care.
+
+## Release notes
+
+Open with the release banner. If users need to act before updating, put a bold **Before updating** notice immediately below it with the steps and what happens if they skip them.
+
+Use only the sections `### New`, `### Improved` and `### Fixed` that have changes. Write one line per change from the user's perspective. Finish with install links and a **Full changelog** comparison with the previous release.
