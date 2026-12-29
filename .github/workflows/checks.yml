@@ -44,6 +44,10 @@ jobs:
       - name: Test
         run: dotnet test --solution ModernLrc.sln -c Release --no-build
 
+      - name: Check sample commands
+        if: runner.os == 'Linux'
+        run: python3 .github/check-sample.py
+
       - name: Format
         if: runner.os == 'Linux'
         run: dotnet format ModernLrc.sln --verify-no-changes --no-restore
