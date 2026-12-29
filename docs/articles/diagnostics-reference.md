@@ -20,7 +20,7 @@ By default (tolerant mode) parsing continues and diagnostics are collected on
 | `LRC0002` `InvalidTimestamp` | Error | The first `[…]` on a line is neither a metadata tag nor a valid timestamp, e.g. `[00:99.00]` (seconds out of range). | Group skipped. Later timestamps on the line still count; with none, the text is dropped (`LRC0050`). |
 | `LRC0003` `MalformedIdTag` | Error | A metadata tag with no `:`, e.g. `[bad]`. | Line dropped. |
 | `LRC0004` `UnknownIdTag` | Info | A metadata tag with an unknown key, e.g. `[foo:1]`. | Kept in `Metadata.RawTags` and written back. |
-| `LRC0005` `InvalidOffset` | Warning | An `[offset:…]` value that isn't a whole number of milliseconds. | Kept in `RawTags`; `Offset` isn't set from it. |
+| `LRC0005` `InvalidOffset` | Warning | An `[offset:…]` value that isn't a whole number of milliseconds within the range of `TimeSpan`. | Kept in `RawTags`; `Offset` isn't set from it. |
 | `LRC0006` `InvalidLength` | Warning | A `[length:…]` value that isn't a valid time. | Kept in `RawTags`; `Length` isn't set from it. |
 | `LRC0007` `InvalidEnhancedTimestamp` | Error | A `<…>` word timestamp that isn't valid, e.g. `<zz>`. | After a valid word, the rest of the line is kept as that word's text; otherwise the tag is skipped. |
 | `LRC0008` `UnclosedEnhancedTimestamp` | Error | A `<` with no `>` on the same line. | Line dropped. |

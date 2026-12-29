@@ -78,6 +78,8 @@ public sealed record LrcWriteOptions
     /// <c>false</c> emits no preamble regardless of the encoding's natural BOM. Default <c>false</c>.</summary>
     public bool EmitByteOrderMark { get; init; }
 
+    internal ReadOnlySpan<byte> Preamble => EmitByteOrderMark ? Encoding.Preamble : default;
+
     /// <summary>Append a final newline (default <c>true</c>).</summary>
     public bool TrailingNewline { get; init; } = true;
 

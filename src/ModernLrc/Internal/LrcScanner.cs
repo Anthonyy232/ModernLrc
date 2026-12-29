@@ -17,7 +17,7 @@ internal ref partial struct LrcScanner
     private readonly List<LrcLine> _lines;
     private readonly List<LrcTag> _rawTags = new();
     private readonly List<LrcTimestamp> _stampScratch = new(2);
-    private readonly List<LrcWord> _wordScratch = new(4);
+    private List<LrcWord>? _wordScratch;
 
     private readonly object?[] _fields = new object?[LrcMetadataFields.Count];
 

@@ -15,7 +15,7 @@ internal ref partial struct LrcScanner
         var content = _cursor.Slice(_cursor.IndexOfLineEnd() - start);
         if (content is [.. var body, '\r']) content = body;
 
-        var words = _wordScratch;
+        var words = _wordScratch ??= new(4);
         words.Clear();
         bool anyTimed = false;
 

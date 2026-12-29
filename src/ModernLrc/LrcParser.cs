@@ -42,11 +42,11 @@ public static partial class LrcParser
     private static LrcParseResult Scan(ReadOnlySpan<char> input, LrcParseOptions options, Internal.LrcDiagnosticEmitter emitter)
     {
         var result = new Internal.LrcScanner(input, options, emitter).Run();
-        if (emitter.IsStrict && emitter.FirstError is not null)
+        if (emitter.StrictError is { } error)
         {
             throw new LrcParseException(
                 "Strict-mode parse failed on first Error diagnostic.",
-                result, emitter.FirstError, filePath: null);
+                result, error, filePath: null);
         }
         return result;
     }

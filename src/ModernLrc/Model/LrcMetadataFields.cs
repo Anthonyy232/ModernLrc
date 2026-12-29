@@ -40,8 +40,10 @@ internal static class LrcMetadataFields
                 parsed = length.ToTimeSpan();
                 return isLength;
             case LrcMetadataField.Offset:
-                bool isOffset = long.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long ms);
-                parsed = TimeSpan.FromMilliseconds(ms);
+                bool isOffset = long.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long ms)
+                    && ms >= long.MinValue / TimeSpan.TicksPerMillisecond
+                    && ms <= long.MaxValue / TimeSpan.TicksPerMillisecond;
+                parsed = isOffset ? TimeSpan.FromMilliseconds(ms) : null;
                 return isOffset;
             default:
                 parsed = value;
@@ -107,19 +109,6 @@ internal static class LrcMetadataFields
         _ => null,
     };
 
-    /// <summary>True when re-parsing the raw tags for <paramref name="field"/> (last valid value
-    /// wins, as in the parser) yields the current typed property.</summary>
-    public static bool RawTagsAgree(LrcMetadata m, LrcMetadataField field)
-    {
-        object? implied = field == LrcMetadataField.Offset ? TimeSpan.Zero : null;
-        foreach (var tag in m.RawTags)
-        {
-            if (FromKey(tag.Key) == field && TryParse(field, tag.Value, out var parsed))
-                implied = parsed;
-        }
-        return Equals(implied, Get(m, field));
-    }
-
     /// <summary>The tags the writer emits, in order. Raw tags of a known key are kept verbatim
     /// (duplicates and source order included) only while they agree with the typed property;
     /// otherwise they are stale, and the typed value is written first in their place.
@@ -127,13 +116,16 @@ internal static class LrcMetadataFields
     public static ReadOnlySpan<LrcTag> WrittenTags(LrcMetadata m, LrcMetadataOrdering ordering)
     {
         Span<bool> rawAgrees = stackalloc bool[Count];
-        int disagreeing = 0;
         for (int i = 0; i < Count; i++)
+            rawAgrees[i] = (F)i == F.Offset ? m.Offset == TimeSpan.Zero : Get(m, (F)i) is null;
+
+        foreach (var tag in m.RawTags)
         {
-            if (!(rawAgrees[i] = RawTagsAgree(m, (F)i)))
-                disagreeing++;
+            if (FromKey(tag.Key) is { } field && TryParse(field, tag.Value, out var parsed))
+                rawAgrees[(int)field] = Equals(parsed, Get(m, field));
         }
 
+        int disagreeing = rawAgrees.Count(false);
         var written = m.RawTags.AsSpan();
         if (disagreeing > 0)
         {

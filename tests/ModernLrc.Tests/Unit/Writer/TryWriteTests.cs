@@ -24,6 +24,19 @@ public sealed class TryWriteTests
     }
 
     [Fact]
+    public void TryWrite_Byte_LeavesBufferUntouchedWhenOnlyThePayloadFits()
+    {
+        var doc = new LrcDocumentBuilder().AddLine("00:01.00", "é").Build();
+        var options = new LrcWriteOptions { Encoding = Encoding.UTF8, EmitByteOrderMark = true };
+        var dest = new byte[Encoding.UTF8.GetByteCount("[00:01.00]é\n")];
+
+        LrcWriter.TryWrite(doc, dest, out int written, options).ShouldBeFalse();
+
+        written.ShouldBe(0);
+        dest.ShouldAllBe(b => b == 0);
+    }
+
+    [Fact]
     public void TryWrite_Byte_UsesConfiguredEncoding()
     {
         var doc = new LrcDocumentBuilder().AddLine("00:01.00", "x").Build();
