@@ -7,13 +7,13 @@ internal enum LrcMetadataField { Title, Artist, Album, Author, Lyricist, Length,
 
 internal static class LrcMetadataFields
 {
-    public const int Count = 10;
-
     private static readonly (string Key, F Field)[] CanonicalOrder =
     [
         ("ti", F.Title), ("ar", F.Artist), ("al", F.Album), ("au", F.Author), ("lr", F.Lyricist),
         ("length", F.Length), ("by", F.CreatedBy), ("offset", F.Offset), ("re", F.Tool), ("ve", F.Version),
     ];
+
+    public static int Count => CanonicalOrder.Length;
 
     public static LrcMetadataField? FromKey(string key) => key switch
     {
@@ -68,7 +68,7 @@ internal static class LrcMetadataFields
     };
 
     /// <summary>The property value; for <see cref="LrcMetadataField.Offset"/> an unset value is <see cref="TimeSpan.Zero"/>.</summary>
-    public static object? Get(LrcMetadata m, LrcMetadataField field) => field switch
+    private static object? Get(LrcMetadata m, LrcMetadataField field) => field switch
     {
         LrcMetadataField.Title => m.Title,
         LrcMetadataField.Artist => m.Artist,
@@ -99,7 +99,7 @@ internal static class LrcMetadataFields
     };
 
     /// <summary>The tag value to write, or null when the property is unset (a zero offset counts as unset).</summary>
-    public static string? Format(LrcMetadata m, LrcMetadataField field) => Get(m, field) switch
+    private static string? Format(LrcMetadata m, LrcMetadataField field) => Get(m, field) switch
     {
         TimeSpan length when field == LrcMetadataField.Length
             => string.Create(CultureInfo.InvariantCulture, $"{(long)length.TotalMinutes:D2}:{length.Seconds:D2}"),
@@ -116,7 +116,7 @@ internal static class LrcMetadataFields
     public static ReadOnlySpan<LrcTag> WrittenTags(LrcMetadata m, LrcMetadataOrdering ordering)
     {
         Span<bool> rawAgrees = stackalloc bool[Count];
-        for (int i = 0; i < Count; i++)
+        for (int i = 0; i < rawAgrees.Length; i++)
             rawAgrees[i] = (F)i == F.Offset ? m.Offset == TimeSpan.Zero : Get(m, (F)i) is null;
 
         foreach (var tag in m.RawTags)

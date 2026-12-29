@@ -77,6 +77,8 @@ public sealed class LrcTimestampTests
     [InlineData("00:12.345", 12L * TimeSpan.TicksPerSecond + 345L * TimeSpan.TicksPerMillisecond)]
     [InlineData("00:12", 12L * TimeSpan.TicksPerSecond)]
     [InlineData("00:12:34", 12L * TimeSpan.TicksPerSecond + 340L * TimeSpan.TicksPerMillisecond)]
+    [InlineData("01:23:45", 5_025L * TimeSpan.TicksPerSecond)]
+    [InlineData("01:23:99", 83_990L * TimeSpan.TicksPerMillisecond)]
     [InlineData("123:45.67", 123L * TimeSpan.TicksPerMinute + 45L * TimeSpan.TicksPerSecond + 670L * TimeSpan.TicksPerMillisecond)]
     public void Parse_ValidFormats_ReturnsExpectedTicks(string input, long expectedTicks)
     {
@@ -89,10 +91,14 @@ public sealed class LrcTimestampTests
     [InlineData("-01:00.00")]
     [InlineData("01:60.00")]
     [InlineData("01:-1.00")]
+    [InlineData("01:23.")]
+    [InlineData("01:23:")]
+    [InlineData("1:02:03:04.5")]
     [InlineData("99999999999:00.00")]
-    public void TryParse_InvalidFormats_ReturnsFalse(string input)
+    public void TryParse_InvalidFormats_ReturnsFalseAndClearsResult(string input)
     {
-        LrcTimestamp.TryParse(input, null, out _).ShouldBeFalse();
+        LrcTimestamp.TryParse(input, null, out var result).ShouldBeFalse();
+        result.ShouldBe(default(LrcTimestamp));
     }
 
     [Fact]
