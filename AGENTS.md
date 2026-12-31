@@ -15,7 +15,7 @@ dotnet test -c Release
 
 - `dotnet build -c Release`, `dotnet test -c Release` and `dotnet format --verify-no-changes` pass with zero warnings; library changes also pass the AOT smoke test that CI runs.
 - Run `prek run --all-files` to check tracked files and run Ruff. The .NET hook formats the full solution.
-- Run `ruby .github/check-workflows.rb` to verify workflow timeouts and action pins.
+- Run `prek run actionlint --all-files` to check workflow syntax and expressions. Run `ruby .github/check-workflows.rb` to check job timeouts and action pins.
 
 ## Agents
 
