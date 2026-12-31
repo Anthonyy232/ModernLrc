@@ -7,15 +7,15 @@ internal sealed class LrcDiagnosticEmitter
 {
     private readonly List<LrcDiagnostic> _items = new();
     private readonly int _maxDiagnostics;
-    private bool _capReached;
 
-    public LrcDiagnostic? FirstError { get; private set; }
+    public bool HasErrors { get; private set; }
+    public LrcDiagnostic? StrictError { get; private set; }
 
-    public bool IsStrict { get; }
+    private bool IsStrict { get; }
 
-    private bool DiagnosticsDisabled => _maxDiagnostics == 0;
-
-    public bool StrictBail => IsStrict && FirstError is not null;
+    public bool StrictBail => StrictError is not null;
+    private bool NeedsLimitWarning => _maxDiagnostics > 0 && _items.Count == _maxDiagnostics;
+    public bool CanReportInfo => _items.Count < _maxDiagnostics || NeedsLimitWarning;
 
     public LrcDiagnosticEmitter(LrcParseOptions options)
     {
@@ -25,7 +25,25 @@ internal sealed class LrcDiagnosticEmitter
 
     public void Emit(LrcDiagnosticSeverity severity, string code, int line, int column, int length, string message)
     {
-        var diag = new LrcDiagnostic
+        if (severity == LrcDiagnosticSeverity.Error) HasErrors = true;
+        bool atLimit = _items.Count >= _maxDiagnostics;
+        bool firstError = IsStrict && severity == LrcDiagnosticSeverity.Error && StrictError is null;
+        if (NeedsLimitWarning)
+        {
+            _items.Add(new LrcDiagnostic
+            {
+                Severity = LrcDiagnosticSeverity.Warning,
+                Code = LrcDiagnosticIds.MaxDiagnosticsReached,
+                Line = line,
+                Column = column,
+                Length = 0,
+                Message = $"Diagnostic cap of {_maxDiagnostics} reached; remaining diagnostics suppressed.",
+            });
+        }
+
+        if (atLimit && !firstError) return;
+
+        var diagnostic = new LrcDiagnostic
         {
             Severity = severity,
             Code = code,
@@ -34,29 +52,8 @@ internal sealed class LrcDiagnosticEmitter
             Length = length,
             Message = message,
         };
-        if (severity == LrcDiagnosticSeverity.Error)
-            FirstError ??= diag;
-
-        if (_items.Count < _maxDiagnostics)
-        {
-            _items.Add(diag);
-        }
-        else if (!_capReached)
-        {
-            _capReached = true;
-            if (!DiagnosticsDisabled)
-            {
-                _items.Add(new LrcDiagnostic
-                {
-                    Severity = LrcDiagnosticSeverity.Warning,
-                    Code = LrcDiagnosticIds.MaxDiagnosticsReached,
-                    Line = line,
-                    Column = column,
-                    Length = 0,
-                    Message = $"Diagnostic cap of {_maxDiagnostics} reached; remaining diagnostics suppressed.",
-                });
-            }
-        }
+        if (firstError) StrictError = diagnostic;
+        if (!atLimit) _items.Add(diagnostic);
     }
 
     public ImmutableArray<LrcDiagnostic> ToImmutableArray() => _items.ToImmutableArray();

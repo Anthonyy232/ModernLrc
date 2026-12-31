@@ -1,10 +1,16 @@
+@font-face {
+  font-family: Figtree;
+  font-weight: 300 900;
+  src: url(fonts/figtree-latin.woff2) format('woff2');
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
   --bg: #f5f3ee; --ink: #1c1b18; --muted: #615d55; --line: #1c1b1822;
   --accent: #c2410c; --paper: #fffefb; --term: #1c1b18;
   --k: #c2410c; --t: #0f6b5c; --s: #7a5a12;
   --wash: radial-gradient(60% 80% at 12% 8%, #ffd2b8 0%, transparent 70%), radial-gradient(55% 70% at 92% 20%, #ff9a6e 0%, transparent 70%), radial-gradient(70% 70% at 55% 115%, #ee6337 0%, transparent 65%), #ffdcc8;
-  --serif: 'Instrument Serif', Georgia, serif;
   --mono: 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -17,12 +23,12 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Figtree, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-color: var(--line); }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-h1, h2 { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; text-wrap: balance; }
-h1 i, h2 i { color: var(--accent); }
+h1, h2 { margin: 0; font-weight: 650; letter-spacing: -0.035em; text-wrap: balance; }
+h1 i, h2 i { font-style: normal; color: var(--accent); }
 p { margin: 0; }
 
 .skip { position: absolute; left: -999px; }
@@ -36,11 +42,11 @@ nav a { text-decoration: none; color: var(--muted); }
 nav a:hover { color: var(--ink); }
 
 .hero { text-align: center; padding-top: clamp(2rem, 6vw, 4.5rem); }
-h1 { font-size: clamp(56px, 11vw, 116px); line-height: 0.98; }
+h1 { font-size: clamp(44px, 10vw, 104px); line-height: 0.98; }
 .lede { max-width: 600px; margin: 1.5rem auto 0; font-size: clamp(17px, 2.2vw, 20px); line-height: 1.45; color: var(--muted); text-wrap: balance; }
 .install { display: inline-flex; align-items: center; gap: 0.75rem; max-width: 100%; margin-top: 2rem; padding: 0.375rem 0.375rem 0.375rem 1.5rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
 .install code { min-width: 0; font: clamp(13px, 3.6vw, 15px) var(--mono); text-align: left; }
-.install button { flex: none; min-width: 6.5rem; padding: 0.5rem 1.5rem; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 1rem/1.25 system-ui, sans-serif; cursor: pointer; min-height: 3rem; }
+.install button { flex: none; min-width: 6.5rem; padding: 0.5rem 1.5rem; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 1rem/1.25 Figtree, system-ui, sans-serif; cursor: pointer; min-height: 3rem; }
 .install button:hover { background: var(--accent); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .links { display: flex; justify-content: center; gap: 24px; margin-top: 1rem; font-size: 16px; }
@@ -62,13 +68,13 @@ mark { background: none; color: #ff8a5c; }
 
 .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.75rem, 6vw, 4.5rem); align-items: center; margin-top: clamp(3rem, 8vw, 6rem); }
 .feature .num { font: 500 15px var(--mono); color: var(--muted); }
-.feature h2 { margin-top: 14px; font-size: clamp(40px, 5.4vw, 64px); line-height: 1.02; }
+.feature h2 { margin-top: 14px; font-size: clamp(36px, 4.8vw, 56px); line-height: 1.02; }
 .feature .copy h2 ~ p { margin-top: 1.25rem; color: var(--muted); text-wrap: pretty; }
 .feature .copy p:last-child { color: var(--ink); }
 .feature .out { margin: -14px 0 0 clamp(16px, 14%, 120px); position: relative; }
 
 .more { margin-top: clamp(64px, 10vw, 128px); }
-.more h2 { font-size: clamp(40px, 5.4vw, 64px); }
+.more h2 { font-size: clamp(36px, 4.8vw, 56px); }
 .more ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 40px; margin: 28px 0 0; padding: 0; list-style: none; }
 .more li { display: grid; gap: 2px; padding: 16px 0; border-top: 1px solid var(--line); }
 .more a { font-weight: 600; text-decoration: none; }

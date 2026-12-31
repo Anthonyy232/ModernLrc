@@ -6,12 +6,29 @@ namespace ModernLrc.Tests.Unit.Writer;
 public sealed class AsyncWriteTests
 {
     [Fact]
-    public async Task WriteAsync_TextWriter_Works()
+    public async Task WriteAsync_TextRemainsValidWhileAnotherDocumentRenders()
     {
         var doc = new LrcDocumentBuilder().AddLine("00:01.00", "async").Build();
-        using var sw = new StringWriter();
-        await LrcWriter.WriteAsync(doc, sw, cancellationToken: TestContext.Current.CancellationToken);
-        sw.ToString().ShouldBe("[00:01.00]async\n");
+        using var writer = new DelayedWriter();
+        var writing = LrcWriter.WriteAsync(doc, writer, cancellationToken: TestContext.Current.CancellationToken);
+
+        var other = new LrcDocumentBuilder().AddLine("00:02.00", "other").Build();
+        LrcWriter.Write(other).ShouldBe("[00:02.00]other\n");
+        writer.Resume.SetResult();
+        await writing;
+
+        writer.ToString().ShouldBe("[00:01.00]async\n");
+    }
+
+    private sealed class DelayedWriter : StringWriter
+    {
+        public TaskCompletionSource Resume { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override async Task WriteAsync(ReadOnlyMemory<char> buffer, CancellationToken cancellationToken = default)
+        {
+            await Resume.Task.WaitAsync(cancellationToken);
+            await base.WriteAsync(buffer, cancellationToken);
+        }
     }
 
     [Fact]

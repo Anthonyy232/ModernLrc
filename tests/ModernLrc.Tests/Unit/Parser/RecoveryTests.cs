@@ -17,6 +17,17 @@ public sealed class RecoveryTests
         line.Text.ShouldBe("[scared]more");
     }
 
+    [Theory]
+    [InlineData("\r")]
+    [InlineData("\r\n")]
+    [InlineData("\n")]
+    public void DiagnosticsReportTheOriginalPositionAfterLineBreaks(string newline)
+    {
+        var result = LrcParser.Parse($"[ti:demo]{newline}[00:01.00]first{newline}[00:99.00]bad");
+        var error = result.Diagnostics.Single(d => d.Severity == LrcDiagnosticSeverity.Error);
+        (error.Line, error.Column).ShouldBe((3, 1));
+    }
+
     [Fact]
     public void LinesReordered_LRC0060_EmittedWhenSortReorders()
     {
@@ -76,6 +87,43 @@ public sealed class RecoveryTests
         var line = result.Document.Lines[0];
         line.ShouldBeOfType<LrcPlainLine>();
         ((LrcPlainLine)line).Text.ShouldBe("a < b > c");
+    }
+
+    [Fact]
+    public void InvalidLeadingTags_PreservePrefixAndLaterTiming()
+    {
+        var result = LrcParser.Parse("[00:01.00]Hi <bad>my <x>dear <00:02.00>friend");
+
+        var line = result.Document.Lines.Single().ShouldBeOfType<LrcEnhancedLine>();
+        line.Words.Count.ShouldBe(2);
+        line.Words[0].ShouldBe(new LrcWord(LrcTimestamp.FromMilliseconds(1_000), "Hi my dear "));
+        line.Words[1].ShouldBe(new LrcWord(LrcTimestamp.FromMilliseconds(2_000), "friend"));
+        result.Diagnostics.Select(d => (d.Code, d.Column, d.Length)).ShouldBe(
+            [(LrcDiagnosticIds.InvalidEnhancedTimestamp, 14, 5), (LrcDiagnosticIds.InvalidEnhancedTimestamp, 22, 3)]);
+    }
+
+    [Theory]
+    [InlineData("Hi ")]
+    [InlineData("")]
+    public void InvalidFirstTag_ResumesAtNextWord(string prefix)
+    {
+        var result = LrcParser.Parse($"[00:01.00]<bad>{prefix}<00:02.00>there");
+
+        var line = result.Document.Lines.Single().ShouldBeOfType<LrcEnhancedLine>();
+        line.GetText().ShouldBe(prefix + "there");
+        line.Words.Count.ShouldBe(prefix.Length == 0 ? 1 : 2);
+        line.Words[^1].Timestamp.TotalMilliseconds.ShouldBe(2_000);
+        result.Diagnostics.Single().Code.ShouldBe(LrcDiagnosticIds.InvalidEnhancedTimestamp);
+    }
+
+    [Fact]
+    public void UnclosedMarkerAfterInvalidTag_DropsOnlyThatLine()
+    {
+        var result = LrcParser.Parse("[00:01.00]a <bad> gap <unfinished\r\n[00:02.00]ok");
+
+        result.Document.Lines.Single().GetText().ShouldBe("ok");
+        result.Diagnostics.Select(d => (d.Code, d.Line, d.Column)).ShouldBe(
+            [(LrcDiagnosticIds.InvalidEnhancedTimestamp, 1, 13), (LrcDiagnosticIds.UnclosedEnhancedTimestamp, 1, 23)]);
     }
 
     [Fact]

@@ -14,6 +14,22 @@ public sealed class TryParseTests
     }
 
     [Fact]
+    public void TryParse_ErrorsAfterTheDiagnosticCapStillFailValidation()
+    {
+        var lines = string.Concat(Enumerable.Repeat("[00:01.123]line\n", LrcParseOptions.Default.MaxDiagnostics + 1));
+        LrcParser.TryParse(lines, out _).ShouldBeTrue();
+
+        var invalid = lines + "[00:72.00]bad";
+        LrcParser.TryParse(invalid, out _).ShouldBeFalse();
+        var ok = LrcParser.TryParse(invalid.AsSpan(), out var doc, out var diagnostics);
+
+        ok.ShouldBeFalse();
+        doc.ShouldBeNull();
+        diagnostics[^1].Code.ShouldBe("LRC0099");
+        diagnostics[^1].Line.ShouldBe(LrcParseOptions.Default.MaxDiagnostics + 1);
+    }
+
+    [Fact]
     public void TryParse_ErrorContent_ReturnsFalse()
     {
         var ok = LrcParser.TryParse("[bad]junk", out var doc);

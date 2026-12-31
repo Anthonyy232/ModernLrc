@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using ModernLrc.Internal;
 using ModernLrc.Model;
 
@@ -174,7 +173,8 @@ public sealed class LrcDocumentBuilder
     public LrcDocumentBuilder AddEnhancedLine(LrcTimestamp lineTimestamp, IEnumerable<(LrcTimestamp Time, string Text)> words, LrcVoice voice = LrcVoice.Default)
     {
         ArgumentNullException.ThrowIfNull(words);
-        return AddEnhancedLine(lineTimestamp, words.Select(static w => new LrcWord(w.Time, w.Text)).ToArray(), voice);
+        var snapshot = EquatableArray.Create(words.Select(static w => new LrcWord(w.Time, w.Text)));
+        return AddEnhancedLines([lineTimestamp], snapshot, voice);
     }
 
     /// <summary>Add the same enhanced line content at multiple top-level timestamps. Each timestamp
@@ -183,13 +183,17 @@ public sealed class LrcDocumentBuilder
     {
         if (lineTimestamps.IsEmpty)
             throw new ArgumentException("At least one timestamp is required.", nameof(lineTimestamps));
-        foreach (var w in words)
+        return AddEnhancedLines(lineTimestamps, EquatableArray.Create(words), voice);
+    }
+
+    private LrcDocumentBuilder AddEnhancedLines(ReadOnlySpan<LrcTimestamp> timestamps, EquatableArray<LrcWord> words, LrcVoice voice)
+    {
+        foreach (var word in words)
         {
-            if (w.Text is null) throw new ArgumentException("LrcWord.Text cannot be null.", nameof(words));
+            if (word.Text is null) throw new ArgumentException("LrcWord.Text cannot be null.", nameof(words));
         }
-        var shared = EquatableArray.Create(words);
-        foreach (var t in lineTimestamps)
-            _lines.Add(new LrcEnhancedLine { Timestamp = t, Words = shared, EffectiveVoice = voice });
+        foreach (var t in timestamps)
+            _lines.Add(new LrcEnhancedLine { Timestamp = t, Words = words, EffectiveVoice = voice });
         return this;
     }
 
@@ -299,6 +303,6 @@ public sealed class LrcDocumentBuilder
         => new()
         {
             Metadata = _metadata with { RawTags = ImmutableArray.CreateRange(_rawTags) },
-            Lines = ImmutableCollectionsMarshal.AsImmutableArray(LrcLineStableSort.Sort(_lines, out _)),
+            Lines = LrcLineStableSort.Sort(_lines, out _),
         };
 }

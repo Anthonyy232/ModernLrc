@@ -15,6 +15,7 @@ public static class LrcDocumentExtensions
     /// <param name="t">A timestamp (typically from <see cref="LrcLine.Timestamp"/>).</param>
     /// <returns>The effective time, with offset applied.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="doc"/> is null.</exception>
+    /// <exception cref="OverflowException">The effective time exceeds <see cref="TimeSpan.MaxValue"/>.</exception>
     /// <example>
     /// <code>
     /// var ts = doc.Lines[0].Timestamp;
@@ -48,21 +49,20 @@ public static class LrcDocumentExtensions
         var lines = doc.Lines;
         if (lines.Count == 0) return null;
 
-        var offset = doc.Metadata.Offset;
+        var bound = (Int128)position.Ticks + doc.Metadata.Offset.Ticks;
+        if (bound < 0) return null;
+        if (bound > long.MaxValue) return lines[^1];
+        long ticks = (long)bound;
         int lo = 0, hi = lines.Count - 1;
 
         while (lo < hi)
         {
             int mid = lo + ((hi - lo + 1) / 2);
-            if (EffectiveAt(lines[mid], offset) <= position) lo = mid;
+            if (lines[mid].Timestamp.Ticks <= ticks) lo = mid;
             else hi = mid - 1;
         }
 
-        if (EffectiveAt(lines[lo], offset) > position) return null;
-        return lines[lo];
-
-        static TimeSpan EffectiveAt(LrcLine line, TimeSpan offset)
-            => line.Timestamp.ToTimeSpan() - offset;
+        return lines[lo].Timestamp.Ticks <= ticks ? lines[lo] : null;
     }
 
     /// <summary>Lines whose effective timestamp ∈ <c>[start, end)</c>.
@@ -75,11 +75,13 @@ public static class LrcDocumentExtensions
     public static IEnumerable<LrcLine> LinesInRange(this LrcDocument doc, TimeSpan start, TimeSpan end)
     {
         ArgumentNullException.ThrowIfNull(doc);
-        var offset = doc.Metadata.Offset;
+        var offset = doc.Metadata.Offset.Ticks;
+        var lower = ulong.CreateSaturating((Int128)start.Ticks + offset);
+        var upper = ulong.CreateSaturating((Int128)end.Ticks + offset);
         foreach (var line in doc.Lines)
         {
-            var t = line.Timestamp.ToTimeSpan() - offset;
-            if (t >= start && t < end)
+            ulong ticks = (ulong)line.Timestamp.Ticks;
+            if (ticks >= lower && ticks < upper)
                 yield return line;
         }
     }
@@ -97,8 +99,26 @@ public static class LrcDocumentExtensions
         return line switch
         {
             LrcPlainLine p => p.Text,
-            LrcEnhancedLine e => string.Concat(e.Words.Select(static w => w.Text)),
+            LrcEnhancedLine e => JoinWords(e.Words.AsSpan()),
             _ => throw new UnreachableException("LrcLine hierarchy is sealed."),
         };
+    }
+
+    private static string JoinWords(ReadOnlySpan<LrcWord> words)
+    {
+        if (words.Length == 1) return words[0].Text ?? string.Empty;
+        int length = 0;
+        foreach (var word in words)
+            length = checked(length + (word.Text?.Length ?? 0));
+
+        return string.Create(length, words, static (destination, source) =>
+        {
+            foreach (var word in source)
+            {
+                var text = word.Text.AsSpan();
+                text.CopyTo(destination);
+                destination = destination[text.Length..];
+            }
+        });
     }
 }

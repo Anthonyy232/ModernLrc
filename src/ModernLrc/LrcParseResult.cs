@@ -3,8 +3,7 @@ using ModernLrc.Diagnostics;
 
 namespace ModernLrc;
 
-/// <summary>Outcome of a parse operation: the document built (possibly partial under
-/// strict mode failure) and every diagnostic emitted in source order.</summary>
+/// <summary>The parsed document and the diagnostics retained during parsing.</summary>
 /// <example>
 /// <code>
 /// var result = LrcParser.Parse(text);
@@ -12,22 +11,20 @@ namespace ModernLrc;
 ///     foreach (var d in result.Diagnostics)
 ///         if (d.Severity == LrcDiagnosticSeverity.Error)
 ///             Console.WriteLine($"{d.Code} at L{d.Line}:C{d.Column} — {d.Message}");
-/// // Document is always non-null; may be partial when strict-mode failed mid-parse.
 /// var doc = result.Document;
 /// </code>
 /// </example>
 public sealed record LrcParseResult
 {
-    /// <summary>Built document. Always non-null; may be partial when a Strict-mode parse
-    /// fails on the first Error-severity diagnostic.</summary>
+    /// <summary>The document can omit invalid lines or end early after a strict-mode error.</summary>
     public required LrcDocument Document { get; init; }
 
-    /// <summary>All diagnostics emitted, in source order.</summary>
+    /// <summary>Diagnostics in emission order, limited by <see cref="LrcParseOptions.MaxDiagnostics"/>.</summary>
     public required ImmutableArray<LrcDiagnostic> Diagnostics { get; init; }
 
-    /// <summary>True if any diagnostic has <see cref="LrcDiagnosticSeverity.Error"/> severity.</summary>
+    /// <summary>True if any retained diagnostic has <see cref="LrcDiagnosticSeverity.Error"/> severity.</summary>
     public bool HasErrors => Diagnostics.Any(static d => d.Severity == LrcDiagnosticSeverity.Error);
 
-    /// <summary>True if any diagnostic has <see cref="LrcDiagnosticSeverity.Warning"/> severity.</summary>
+    /// <summary>True if any retained diagnostic has <see cref="LrcDiagnosticSeverity.Warning"/> severity.</summary>
     public bool HasWarnings => Diagnostics.Any(static d => d.Severity == LrcDiagnosticSeverity.Warning);
 }

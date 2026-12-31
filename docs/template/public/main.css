@@ -1,4 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+@font-face {
+  font-family: Figtree;
+  font-weight: 300 900;
+  src: url(../fonts/figtree-latin.woff2) format('woff2');
+  font-display: swap;
+}
 
 :root, [data-bs-theme='light'] {
   --bs-body-bg: #f5f3ee; --bs-body-bg-rgb: 245, 243, 238;
@@ -21,8 +26,8 @@
   --bs-primary: #ff8a5c; --bs-primary-rgb: 255, 138, 92;
 }
 
-body { font-family: system-ui, sans-serif; }
-article h1, article h2, article h3 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+body { font-family: Figtree, system-ui, sans-serif; }
+article h1, article h2, article h3 { font-weight: 650; letter-spacing: -0.035em; }
 article h1 { margin-bottom: 1.5rem; font-size: 3.2rem; line-height: 1.05; }
 article h2 { margin-top: 2.75rem; font-size: 2.2rem; }
 article h3 { margin-top: 2rem; font-size: 1.6rem; }

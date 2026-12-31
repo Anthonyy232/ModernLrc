@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 
 namespace ModernLrc;
@@ -5,9 +6,8 @@ namespace ModernLrc;
 /// <summary>Entry-point for parsing LRC text. All overloads converge on the canonical
 /// <see cref="Parse(ReadOnlySpan{char}, LrcParseOptions?)"/>.</summary>
 /// <remarks>
-/// <para>The parser is tolerant by default — every recoverable issue is recorded as a
-/// <see cref="Diagnostics.LrcDiagnostic"/> on <see cref="LrcParseResult.Diagnostics"/>
-/// and parsing continues. Set <see cref="LrcParseOptions.Strictness"/> to
+/// <para>The parser normally continues after an error and retains diagnostics up to
+/// <see cref="LrcParseOptions.MaxDiagnostics"/>. Set <see cref="LrcParseOptions.Strictness"/> to
 /// <see cref="LrcStrictness.Strict"/> to throw <see cref="LrcParseException"/> on the
 /// first Error-severity diagnostic instead.</para>
 /// <para>Byte / stream / file overloads run a BOM → caller-encoding → UTF-8 → fallback
@@ -26,6 +26,8 @@ namespace ModernLrc;
 /// </example>
 public static partial class LrcParser
 {
+    private static readonly LrcParseOptions WithoutDiagnostics = LrcParseOptions.Default with { MaxDiagnostics = 0 };
+
     /// <summary>Canonical static parse. All paths converge here.</summary>
     /// <param name="input">Source text. Whitespace and line endings are preserved verbatim
     /// in <see cref="Model.LrcPlainLine.Text"/>.</param>
@@ -42,11 +44,11 @@ public static partial class LrcParser
     private static LrcParseResult Scan(ReadOnlySpan<char> input, LrcParseOptions options, Internal.LrcDiagnosticEmitter emitter)
     {
         var result = new Internal.LrcScanner(input, options, emitter).Run();
-        if (emitter.IsStrict && emitter.FirstError is not null)
+        if (emitter.StrictError is { } error)
         {
             throw new LrcParseException(
                 "Strict-mode parse failed on first Error diagnostic.",
-                result, emitter.FirstError, filePath: null);
+                result, error, filePath: null);
         }
         return result;
     }
@@ -100,7 +102,7 @@ public static partial class LrcParser
     public static bool TryParse([StringSyntax("Lrc")] string input, [NotNullWhen(true)] out LrcDocument? document)
     {
         ArgumentNullException.ThrowIfNull(input);
-        return TryParse(input.AsSpan(), out document, out _);
+        return TryParse(input.AsSpan(), out document);
     }
 
     /// <summary>BCL convention with span input.</summary>
@@ -108,22 +110,29 @@ public static partial class LrcParser
     /// <param name="document">Parsed document on success; null on failure.</param>
     /// <returns><c>true</c> when parsing produced a usable document with no Error diagnostics.</returns>
     public static bool TryParse(ReadOnlySpan<char> input, [NotNullWhen(true)] out LrcDocument? document)
-        => TryParse(input, out document, out _);
+        => TryParse(input, WithoutDiagnostics, out document, out _);
 
     /// <summary>BCL convention with span input plus diagnostic capture.</summary>
     /// <param name="input">Source span.</param>
     /// <param name="document">Parsed document on success; null on failure.</param>
-    /// <param name="diagnostics">All diagnostics emitted during the attempt, regardless of outcome.</param>
+    /// <param name="diagnostics">Diagnostics retained up to the default limit, regardless of outcome.</param>
     /// <returns><c>true</c> when parsing produced a usable document with no Error diagnostics.</returns>
     public static bool TryParse(
         ReadOnlySpan<char> input,
         [NotNullWhen(true)] out LrcDocument? document,
-        out System.Collections.Immutable.ImmutableArray<Diagnostics.LrcDiagnostic> diagnostics)
+        out ImmutableArray<Diagnostics.LrcDiagnostic> diagnostics)
+        => TryParse(input, LrcParseOptions.Default, out document, out diagnostics);
+
+    private static bool TryParse(
+        ReadOnlySpan<char> input,
+        LrcParseOptions options,
+        [NotNullWhen(true)] out LrcDocument? document,
+        out ImmutableArray<Diagnostics.LrcDiagnostic> diagnostics)
     {
-        var result = Parse(input);
+        var emitter = new Internal.LrcDiagnosticEmitter(options);
+        var result = Scan(input, options, emitter);
         diagnostics = result.Diagnostics;
-        if (result.HasErrors) { document = null; return false; }
-        document = result.Document;
-        return true;
+        document = emitter.HasErrors ? null : result.Document;
+        return document is not null;
     }
 }

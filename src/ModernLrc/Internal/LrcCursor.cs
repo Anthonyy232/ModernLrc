@@ -35,20 +35,6 @@ internal ref struct LrcCursor
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly char Peek() => Position < _source.Length ? _source[Position] : EndOfInput;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Advance()
-    {
-        if (Position < _source.Length)
-        {
-            char c = _source[Position++];
-            if (c == '\n')
-            {
-                Line++;
-                LineStart = Position;
-            }
-        }
-    }
-
     public readonly ReadOnlySpan<char> RemainingSpan
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -79,15 +65,9 @@ internal ref struct LrcCursor
 
     public void ConsumeLineTerminator()
     {
-        if (Position >= _source.Length) return;
-        if (_source[Position] == '\r')
-        {
-            Advance();
-            if (Position < _source.Length && _source[Position] == '\n') Advance();
-        }
-        else if (_source[Position] == '\n')
-        {
-            Advance();
-        }
+        if (IsAtEnd) return;
+        if (_source[Position++] == '\r' && Peek() == '\n') Position++;
+        Line++;
+        LineStart = Position;
     }
 }

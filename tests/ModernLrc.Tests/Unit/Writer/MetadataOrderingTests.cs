@@ -10,6 +10,7 @@ public sealed class MetadataOrderingTests
         var doc = new LrcDocumentBuilder()
             .WithVersion("1.0")
             .WithTool("Demo")
+            .WithOffset(TimeSpan.FromMilliseconds(150))
             .WithCreatedBy("Bob")
             .WithLyricist("Alice")
             .WithAuthor("Carol")
@@ -20,7 +21,8 @@ public sealed class MetadataOrderingTests
             .AddLine("00:01.00", "x")
             .Build();
         var output = LrcWriter.Write(doc, new LrcWriteOptions { MetadataOrdering = LrcMetadataOrdering.Canonical });
-        output.ShouldStartWith("[ti:Title]\n[ar:Artist]\n[al:Album]\n[au:Carol]\n[lr:Alice]\n[length:03:00]\n[by:Bob]\n[re:Demo]\n[ve:1.0]\n");
+        output.ShouldStartWith("[ti:Title]\n[ar:Artist]\n[al:Album]\n[au:Carol]\n[lr:Alice]\n[length:03:00]\n[by:Bob]\n[offset:+150]\n[re:Demo]\n[ve:1.0]\n");
+        LrcParser.Parse(output).Document.Metadata.ShouldBe(doc.Metadata);
     }
 
     [Fact]

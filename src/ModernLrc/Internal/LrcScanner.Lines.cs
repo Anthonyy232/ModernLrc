@@ -23,7 +23,7 @@ internal ref partial struct LrcScanner
             int openLine = _cursor.Line;
             int openColumn = _cursor.Column;
             int openPosition = _cursor.Position;
-            _cursor.Advance();
+            _cursor.Position++;
 
             int closeIdx = _cursor.IndexOfWithinLine(']');
             if (closeIdx < 0)
@@ -50,30 +50,30 @@ internal ref partial struct LrcScanner
             }
             else if (LrcTimestamp.TryParseWithShape(inside, out var shape))
             {
-                if (!shape.IsCanonical)
+                if (!shape.IsCanonical && _diag.CanReportInfo)
                 {
                     _diag.Emit(LrcDiagnosticSeverity.Info, LrcDiagnosticIds.NonStandardTimestamp,
                         openLine, openColumn, groupLength,
-                        $"Non-standard timestamp variant '[{inside.ToString()}]' accepted.");
+                        string.Concat("Non-standard timestamp variant '[", inside, "]' accepted."));
                 }
-                if (IsImplausible(shape.Value))
+                if (IsImplausible(shape.Value) && _diag.CanReportInfo)
                 {
                     _diag.Emit(LrcDiagnosticSeverity.Info, LrcDiagnosticIds.ImplausibleTimestamp,
                         openLine, openColumn, groupLength,
                         $"Timestamp '{shape.Value}' exceeds implausibility threshold.");
                 }
-                if (shape.HasSubMillisecondPrecision)
+                if (shape.HasSubMillisecondPrecision && _diag.CanReportInfo)
                 {
                     _diag.Emit(LrcDiagnosticSeverity.Info, LrcDiagnosticIds.TruncatedPrecision,
                         openLine, openColumn, groupLength,
-                        $"Sub-millisecond precision in '[{inside.ToString()}]' was truncated.");
+                        string.Concat("Sub-millisecond precision in '[", inside, "]' was truncated."));
                 }
                 stamps.Add(shape.Value);
             }
             else if (firstGroup)
             {
                 _diag.Emit(LrcDiagnosticSeverity.Error, LrcDiagnosticIds.InvalidTimestamp,
-                    openLine, openColumn, groupLength, $"'[{inside.ToString()}]' is not a valid timestamp.");
+                    openLine, openColumn, groupLength, string.Concat("'[", inside, "]' is not a valid timestamp."));
             }
             else
             {
@@ -110,7 +110,7 @@ internal ref partial struct LrcScanner
         int special = rest.IndexOfAny('\n', '\r', '<');
         if (special >= 0 && rest[special] == '<')
         {
-            ScanEnhancedWords(stamps);
+            ScanEnhancedWords(stamps, special);
             return;
         }
 
@@ -129,17 +129,31 @@ internal ref partial struct LrcScanner
         => inside is [var c, ..]
            && (char.IsAsciiLetter(c) || c == '#' || (!char.IsAsciiDigit(c) && inside.IndexOf(':') > 0));
 
+    internal static bool RequiresVoiceMarker(ReadOnlySpan<char> text)
+    {
+        if (text is not ['[', ..]) return VoiceMarkerOffset(text) >= 0;
+
+        int close = text.IndexOf(']');
+        return close <= 1 || LrcTimestamp.TryParseWithShape(text[1..close], out _);
+    }
+
+    private static int VoiceMarkerOffset(ReadOnlySpan<char> text)
+    {
+        var rest = text.TrimStart(" \t");
+        return rest is ['M' or 'F' or 'D', ':', ' ', ..] ? text.Length - rest.Length : -1;
+    }
+
     private void ConsumeVoiceMarkerIfPresent()
     {
-        var rest = _cursor.RemainingSpan.TrimStart(" \t");
-        if (rest is not ['M' or 'F' or 'D', ':', ' ', ..]) return;
+        int offset = VoiceMarkerOffset(_cursor.RemainingSpan);
+        if (offset < 0) return;
 
-        _currentVoice = rest[0] switch
+        _currentVoice = _cursor.RemainingSpan[offset] switch
         {
             'M' => LrcVoice.Male,
             'F' => LrcVoice.Female,
             _ => LrcVoice.Duet,
         };
-        _cursor.Position = _cursor.Length - rest.Length + 3;
+        _cursor.Position += offset + 3;
     }
 }

@@ -121,6 +121,8 @@ The `Stream`, `TextReader`/`TextWriter` and file overloads have async versions t
 take a `CancellationToken`:
 
 ```csharp
+using var cancellation = new CancellationTokenSource();
+var ct = cancellation.Token;
 var parsed = await LrcParser.ParseFileAsync("song.lrc", cancellationToken: ct);
 
 using (var stream = File.OpenRead("song.lrc"))
@@ -154,9 +156,10 @@ and untimed text is dropped. Beyond that:
 - Timestamps are written as `mm:ss.xx` by default, so `[00:01.505]` comes back as
   `[00:01.50]`, and so does a line shifted by a few milliseconds. Set
   `TimestampPrecision = LrcTimestampPrecision.Milliseconds` to keep milliseconds.
-- `MetadataOrdering = LrcMetadataOrdering.Alphabetical` writes the tags in a different
-  order, so the result has the same values but isn't equal unless the tags were
-  already in key order.
+- `MetadataOrdering = LrcMetadataOrdering.Alphabetical` can change tag order and
+  therefore document equality. If two keys set the same property, the last one wins.
+  For example, sorting `[tool:old]` and `[re:new]` puts `tool` last, so parsing
+  the output changes `Tool` from `new` to `old`.
 - Two documents are equal when their lines and typed metadata match and they would be
   written with the same tags. `Metadata.RawTags` itself can differ: a parsed document
   lists every tag it read, a built one only those passed to `WithRawTag`, and raw

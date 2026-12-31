@@ -100,6 +100,18 @@ public sealed class LrcDocumentBuilderTests
     }
 
     [Fact]
+    public void AddEnhancedLine_SnapshotsTupleWordsAndRejectsInvalidTextBeforeAppending()
+    {
+        var words = new[] { (LrcTimestamp.Zero, "original") };
+        var builder = new LrcDocumentBuilder().AddEnhancedLine(LrcTimestamp.Zero, words);
+        words[0] = (LrcTimestamp.Zero, null!);
+
+        Should.Throw<ArgumentException>(() => builder.AddEnhancedLine(LrcTimestamp.Zero, words))
+            .ParamName.ShouldBe("words");
+        builder.Build().Lines.Single().GetText().ShouldBe("original");
+    }
+
+    [Fact]
     public void RemoveRawTag_DropsByKey()
     {
         var doc = new LrcDocumentBuilder()

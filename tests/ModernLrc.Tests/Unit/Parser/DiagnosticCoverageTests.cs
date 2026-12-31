@@ -23,6 +23,19 @@ public sealed class DiagnosticCoverageTests
             d.Code == LrcDiagnosticIds.UnknownIdTag && d.Severity == LrcDiagnosticSeverity.Info);
     }
 
+    [Theory]
+    [InlineData("922337203685478")]
+    [InlineData("-922337203685478")]
+    public void OutOfRangeOffsetPreservesThePreviousValueAndRawTag(string value)
+    {
+        var input = $"[offset:125]\n[offset:{value}]\n[00:01.00]hello\n";
+        var result = LrcParser.Parse(input);
+
+        result.Document.Metadata.Offset.ShouldBe(TimeSpan.FromMilliseconds(125));
+        result.Diagnostics.ShouldContain(d => d.Code == LrcDiagnosticIds.InvalidOffset);
+        LrcWriter.Write(result.Document).ShouldContain($"[offset:{value}]");
+    }
+
     [Fact]
     public void LRC0005_InvalidOffset_EmittedAsWarning()
     {

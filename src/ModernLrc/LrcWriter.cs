@@ -98,7 +98,7 @@ public static partial class LrcWriter
         ArgumentNullException.ThrowIfNull(writer);
         options ??= LrcWriteOptions.Default;
         using var chars = RenderChars(document, options);
-        if (options.EmitByteOrderMark) writer.Write(options.Encoding.Preamble);
+        if (options.Preamble is { IsEmpty: false } preamble) writer.Write(preamble);
         System.Text.EncodingExtensions.GetBytes(options.Encoding, chars.WrittenSpan, writer);
     }
 
@@ -114,7 +114,9 @@ public static partial class LrcWriter
     public static bool TryWrite(LrcDocument document, Span<char> destination, out int charsWritten, LrcWriteOptions? options = null)
     {
         using var chars = RenderChars(document, options);
-        return TryCopy(chars.WrittenSpan, destination, out charsWritten);
+        bool fits = chars.WrittenSpan.TryCopyTo(destination);
+        charsWritten = fits ? chars.WrittenSpan.Length : 0;
+        return fits;
     }
 
     /// <summary>Try-render into a fixed byte buffer using <see cref="LrcWriteOptions.Encoding"/>.</summary>
@@ -125,33 +127,49 @@ public static partial class LrcWriter
     /// <returns><c>false</c> when <paramref name="destination"/> is too small; <c>true</c> on success.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> is null.</exception>
     public static bool TryWrite(LrcDocument document, Span<byte> destination, out int bytesWritten, LrcWriteOptions? options = null)
-        => TryCopy(Encode(document, options), destination, out bytesWritten);
+    {
+        options ??= LrcWriteOptions.Default;
+        using var rendered = RenderChars(document, options);
+        bytesWritten = 0;
+        if (ByteCount(rendered.WrittenSpan, options) > destination.Length) return false;
+
+        bytesWritten = EncodeTo(rendered.WrittenSpan, destination, options);
+        return true;
+    }
 
     private static Internal.PooledCharBuffer RenderChars(LrcDocument document, LrcWriteOptions? options)
     {
         ArgumentNullException.ThrowIfNull(document);
         var buffer = new Internal.PooledCharBuffer();
-        Internal.LrcSpanRenderer.Render(document, buffer, options ?? LrcWriteOptions.Default);
-        return buffer;
+        try
+        {
+            Internal.LrcSpanRenderer.Render(document, buffer, options ?? LrcWriteOptions.Default);
+            return buffer;
+        }
+        catch
+        {
+            buffer.Dispose();
+            throw;
+        }
     }
 
     private static byte[] Encode(LrcDocument document, LrcWriteOptions? options)
     {
         options ??= LrcWriteOptions.Default;
         using var rendered = RenderChars(document, options);
-        var chars = rendered.WrittenSpan;
-        var preamble = options.EmitByteOrderMark ? options.Encoding.Preamble : default;
-        var bytes = new byte[preamble.Length + options.Encoding.GetByteCount(chars)];
-        preamble.CopyTo(bytes);
-        options.Encoding.GetBytes(chars, bytes.AsSpan(preamble.Length));
+        var bytes = new byte[ByteCount(rendered.WrittenSpan, options)];
+        EncodeTo(rendered.WrittenSpan, bytes, options);
         return bytes;
     }
 
-    private static bool TryCopy<T>(ReadOnlySpan<T> source, Span<T> destination, out int written)
+    private static int ByteCount(ReadOnlySpan<char> chars, LrcWriteOptions options)
+        => checked(options.Encoding.GetByteCount(chars) + options.Preamble.Length);
+
+    private static int EncodeTo(ReadOnlySpan<char> chars, Span<byte> destination, LrcWriteOptions options)
     {
-        if (!source.TryCopyTo(destination)) { written = 0; return false; }
-        written = source.Length;
-        return true;
+        var preamble = options.Preamble;
+        preamble.CopyTo(destination);
+        return preamble.Length + options.Encoding.GetBytes(chars, destination[preamble.Length..]);
     }
 
     /// <summary>Atomic file write: writes to a temp file in the destination directory then moves
@@ -172,12 +190,12 @@ public static partial class LrcWriter
     /// </example>
     public static void WriteFile(LrcDocument document, string path, LrcWriteOptions? options = null)
     {
-        var tmp = TempPathFor(path);
+        var (destination, tmp) = ResolvePaths(path);
         var bytes = Encode(document, options);
         try
         {
             File.WriteAllBytes(tmp, bytes);
-            File.Move(tmp, path, overwrite: true);
+            File.Move(tmp, destination, overwrite: true);
         }
         catch
         {
@@ -186,11 +204,12 @@ public static partial class LrcWriter
         }
     }
 
-    private static string TempPathFor(string path)
+    private static (string Destination, string Temporary) ResolvePaths(string path)
     {
         if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Path is required.", nameof(path));
-        var dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? Path.GetTempPath();
-        return Path.Combine(dir, Path.GetRandomFileName());
+        var destination = Path.GetFullPath(path);
+        var dir = Path.GetDirectoryName(destination) ?? Path.GetTempPath();
+        return (destination, Path.Combine(dir, Path.GetRandomFileName()));
     }
 
     private static void TryDelete(string tmp)

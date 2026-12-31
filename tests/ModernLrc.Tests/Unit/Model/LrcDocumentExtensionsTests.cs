@@ -32,6 +32,42 @@ public sealed class LrcDocumentExtensionsTests
     }
 
     [Fact]
+    public void FindLineAt_UnrepresentableDelay_NeverMatches()
+    {
+        var doc = LrcParser.Parse("[offset:-922337203685477]\n[00:01.00]late").Document;
+        doc.FindLineAt(TimeSpan.Zero).ShouldBeNull();
+        doc.FindLineAt(TimeSpan.MaxValue).ShouldBeNull();
+        Should.Throw<OverflowException>(() => doc.GetEffectiveTime(doc.Lines[0].Timestamp));
+    }
+
+    [Fact]
+    public void DelayedLines_OnlyReachableLineMatchesAtUpperLimit()
+    {
+        var doc = LrcParser.Parse("[offset:-922337203685477]\n[00:00.00]first\n[00:00.01]late").Document;
+        var end = TimeSpan.MaxValue;
+        doc.LinesInRange(end - TimeSpan.FromMilliseconds(1), end).Single().GetText().ShouldBe("first");
+        doc.FindLineAt(end).ShouldBe(doc.Lines[0]);
+    }
+
+    [Fact]
+    public void PositiveOffset_IncludesLastRawTickAndAllowsNegativePositions()
+    {
+        var doc = new LrcDocument
+        {
+            Metadata = new LrcMetadata { Offset = TimeSpan.FromTicks(1) },
+            Lines =
+            [
+                new LrcPlainLine { Timestamp = LrcTimestamp.Zero, Text = "first" },
+                new LrcPlainLine { Timestamp = LrcTimestamp.FromTicks(long.MaxValue), Text = "last" },
+            ],
+        };
+        doc.FindLineAt(TimeSpan.FromTicks(-1)).ShouldBe(doc.Lines[0]);
+        doc.FindLineAt(TimeSpan.MaxValue).ShouldBe(doc.Lines[1]);
+        doc.LinesInRange(TimeSpan.MinValue, TimeSpan.Zero).Single().ShouldBe(doc.Lines[0]);
+        doc.LinesInRange(TimeSpan.Zero, TimeSpan.MaxValue).Single().ShouldBe(doc.Lines[1]);
+    }
+
+    [Fact]
     public void FindLineAt_EmptyDoc_ReturnsNull()
     {
         LrcDocument.Empty.FindLineAt(TimeSpan.FromSeconds(10)).ShouldBeNull();
@@ -106,13 +142,20 @@ public sealed class LrcDocumentExtensionsTests
     }
 
     [Fact]
+    public void GetText_SingleDefaultWord_ReturnsEmptyText()
+    {
+        var line = new LrcEnhancedLine { Timestamp = LrcTimestamp.Zero, Words = [default] };
+        line.GetText().ShouldBe(string.Empty);
+    }
+
+    [Fact]
     public void GetText_EnhancedLine_ConcatsWords()
     {
         var t = LrcTimestamp.Zero;
         LrcLine line = new LrcEnhancedLine
         {
             Timestamp = t,
-            Words = [new(t, "hello "), new(t, "world")],
+            Words = [new(t, "hello "), default, new(t, "world")],
         };
         line.GetText().ShouldBe("hello world");
     }

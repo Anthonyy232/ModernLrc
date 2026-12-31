@@ -12,7 +12,7 @@ internal ref partial struct LrcScanner
         if (colonIdx <= 0)
         {
             _diag.Emit(LrcDiagnosticSeverity.Error, LrcDiagnosticIds.MalformedIdTag,
-                line, column, length, $"Malformed ID tag '[{inside.ToString()}]'.");
+                line, column, length, string.Concat("Malformed ID tag '[", inside, "]'."));
             return;
         }
 

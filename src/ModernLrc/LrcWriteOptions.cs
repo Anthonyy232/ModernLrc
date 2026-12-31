@@ -78,6 +78,8 @@ public sealed record LrcWriteOptions
     /// <c>false</c> emits no preamble regardless of the encoding's natural BOM. Default <c>false</c>.</summary>
     public bool EmitByteOrderMark { get; init; }
 
+    internal ReadOnlySpan<byte> Preamble => EmitByteOrderMark ? Encoding.Preamble : default;
+
     /// <summary>Append a final newline (default <c>true</c>).</summary>
     public bool TrailingNewline { get; init; } = true;
 
@@ -93,8 +95,8 @@ public sealed record LrcWriteOptions
     /// <summary>Emit voice markers (default <c>true</c>). When <c>false</c>, voice metadata is dropped.</summary>
     public bool EmitVoiceMarkers { get; init; } = true;
 
-    /// <summary>Only emit a voice marker on transition (default <c>true</c>); when <c>false</c>,
-    /// every line carrying a non-default voice receives an explicit marker.</summary>
+    /// <summary>Omit repeated markers unless needed to preserve literal lyric text (default <c>true</c>).
+    /// When <c>false</c>, every line carrying a non-default voice receives an explicit marker.</summary>
     public bool VoiceMarkerOnChangeOnly { get; init; } = true;
 
     /// <summary>Ordering policy for the metadata block.</summary>

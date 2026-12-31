@@ -8,7 +8,9 @@ on them.
 
 By default (tolerant mode) parsing continues and diagnostics are collected on
 [`LrcParseResult.Diagnostics`](xref:ModernLrc.LrcParseResult.Diagnostics).
-`HasErrors` and `HasWarnings` tell you whether any Error or Warning was reported.
+`HasErrors` and `HasWarnings` describe the diagnostics retained in this list.
+An error after the [diagnostic cap](#diagnostic-cap) can still cause a line to be dropped.
+For validation, use the return value of `LrcParser.TryParse` for text or [strict mode](#strict-mode-and-exceptions) for any input.
 
 ## Codes
 
@@ -20,7 +22,7 @@ By default (tolerant mode) parsing continues and diagnostics are collected on
 | `LRC0002` `InvalidTimestamp` | Error | The first `[…]` on a line is neither a metadata tag nor a valid timestamp, e.g. `[00:99.00]` (seconds out of range). | Group skipped. Later timestamps on the line still count; with none, the text is dropped (`LRC0050`). |
 | `LRC0003` `MalformedIdTag` | Error | A metadata tag with no `:`, e.g. `[bad]`. | Line dropped. |
 | `LRC0004` `UnknownIdTag` | Info | A metadata tag with an unknown key, e.g. `[foo:1]`. | Kept in `Metadata.RawTags` and written back. |
-| `LRC0005` `InvalidOffset` | Warning | An `[offset:…]` value that isn't a whole number of milliseconds. | Kept in `RawTags`; `Offset` isn't set from it. |
+| `LRC0005` `InvalidOffset` | Warning | An `[offset:…]` value that isn't a whole number of milliseconds within the range of `TimeSpan`. | Kept in `RawTags`; `Offset` isn't set from it. |
 | `LRC0006` `InvalidLength` | Warning | A `[length:…]` value that isn't a valid time. | Kept in `RawTags`; `Length` isn't set from it. |
 | `LRC0007` `InvalidEnhancedTimestamp` | Error | A `<…>` word timestamp that isn't valid, e.g. `<zz>`. | After a valid word, the rest of the line is kept as that word's text; otherwise the tag is skipped. |
 | `LRC0008` `UnclosedEnhancedTimestamp` | Error | A `<` with no `>` on the same line. | Line dropped. |
@@ -54,7 +56,7 @@ By default (tolerant mode) parsing continues and diagnostics are collected on
 | `LRC0050` `DroppedUntimedText` | Info | Text on a line with no timestamp. | Dropped. |
 | `LRC0051` `TimestampWithoutText` | Warning | A timestamp with nothing after it. | Kept as a line with empty text. |
 | `LRC0060` `LinesReordered` | Info | Lines not in time order. | Sorted; lines with equal timestamps keep their order. |
-| `LRC0080` `EmptyEnhancedWord` | Info | A line with `<…>` tags but no valid word timestamp. | Kept as a plain line with its text as written. |
+| `LRC0080` `EmptyEnhancedWord` | Info | Scanning finishes with only invalid, closed `<…>` tags and no valid word timestamp. | Kept as a plain line with its text as written. |
 | `LRC0091` `BracketedContentTolerance` | Info | A `[…]` after a timestamp that isn't a timestamp, e.g. `[00:01.00][chorus]text`. | Kept as part of the text. |
 | `LRC0092` `Id3LanguagePrefixStripped` | Info | Input starting with a 2- or 3-letter language code and `\|\|`, e.g. `eng\|\|`. | Prefix removed. |
 

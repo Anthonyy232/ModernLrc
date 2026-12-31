@@ -66,7 +66,8 @@ internal static class LrcSpanRenderer
         LrcWriteOptions options, ref LrcVoice lastVoice)
     {
         if (!options.EmitVoiceMarkers || line.EffectiveVoice == LrcVoice.Default) return;
-        if (options.VoiceMarkerOnChangeOnly && line.EffectiveVoice == lastVoice) return;
+        if (options.VoiceMarkerOnChangeOnly && line.EffectiveVoice == lastVoice
+            && !(line is LrcPlainLine plain && LrcScanner.RequiresVoiceMarker(plain.Text))) return;
         char marker = line.EffectiveVoice switch
         {
             LrcVoice.Male => 'M',

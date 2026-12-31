@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Runtime.InteropServices;
 using ModernLrc.Diagnostics;
 using ModernLrc.Model;
 
@@ -17,7 +16,7 @@ internal ref partial struct LrcScanner
     private readonly List<LrcLine> _lines;
     private readonly List<LrcTag> _rawTags = new();
     private readonly List<LrcTimestamp> _stampScratch = new(2);
-    private readonly List<LrcWord> _wordScratch = new(4);
+    private List<LrcWord>? _wordScratch;
 
     private readonly object?[] _fields = new object?[LrcMetadataFields.Count];
 
@@ -57,7 +56,7 @@ internal ref partial struct LrcScanner
             Document = new LrcDocument
             {
                 Metadata = LrcMetadataFields.Create(_fields, ImmutableArray.CreateRange(_rawTags)),
-                Lines = ImmutableCollectionsMarshal.AsImmutableArray(sorted),
+                Lines = sorted,
             },
             Diagnostics = _diag.ToImmutableArray(),
         };
@@ -73,7 +72,7 @@ internal ref partial struct LrcScanner
         int prefixLength = letters + 2;
         _diag.Emit(LrcDiagnosticSeverity.Info, LrcDiagnosticIds.Id3LanguagePrefixStripped,
             _cursor.Line, _cursor.Column, prefixLength,
-            $"ID3 language prefix '{start[..prefixLength].ToString()}' stripped from start of input.");
+            $"ID3 language prefix '{start[..prefixLength]}' stripped from start of input.");
         _cursor.Position += prefixLength;
     }
 

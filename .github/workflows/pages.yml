@@ -9,6 +9,7 @@ on:
       - 'site/**'
       - 'assets/logo-small.svg'
       - '.github/workflows/pages.yml'
+      - '.github/check-site.py'
       - 'global.json'
       - 'dotnet-tools.json'
       - 'Directory.Build.props'
@@ -38,10 +39,11 @@ jobs:
       - name: Build docs
         run: |
           dotnet tool restore
-          dotnet docfx docs/docfx.json
+          dotnet docfx docs/docfx.json --warningsAsErrors
+          python3 .github/check-site.py
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: docs/_site
 
