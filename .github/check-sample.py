@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 
 def run(command, path, *args, expected):
-    result = subprocess.run(["dotnet", sample, command, path, *args], capture_output=True, text=True)
+    result = subprocess.run(["dotnet", sample, command, path, *args], capture_output=True, text=True, check=False)
     if result.returncode != expected:
         sys.exit(f"{command} exited with {result.returncode}, expected {expected}. {result.stderr}")
     return result
